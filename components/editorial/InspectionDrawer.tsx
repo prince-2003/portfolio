@@ -1,0 +1,153 @@
+"use client";
+
+import MenuExample from "@/components/crafts/menu-example";
+import TabsExample from "@/components/crafts/tabs-example";
+import ToastExample from "@/components/crafts/toast-example";
+import type { ArchiveLedgerItem } from "@/types";
+import { useEffect, useRef } from "react";
+import ProjectPlateCanvas from "./plates/ProjectPlateCanvas";
+
+interface InspectionDrawerProps {
+  item: ArchiveLedgerItem | null;
+  onClose: () => void;
+}
+
+export default function InspectionDrawer({
+  item,
+  onClose,
+}: InspectionDrawerProps) {
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!item) return;
+
+    closeRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [item, onClose]);
+
+  if (!item) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex justify-end bg-black/50"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <aside className="flex h-full w-full max-w-[560px] flex-col overflow-y-auto border-l-[1.5px] border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)]">
+        <div className="flex items-center justify-between border-b-[1.5px] border-[var(--ink)] px-5 py-4">
+          <div className="mono-furniture flex items-center gap-3">
+            <span className="text-[var(--red)]">{item.statusMark}</span>
+            <span className="text-[var(--muted)]">{item.category}</span>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            className="mono-furniture border-[1.5px] border-[var(--ink)] px-3 py-1.5 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors cursor-pointer"
+          >
+            CLOSE [ESC]
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-6 p-5 sm:p-7">
+          <div>
+            <p className="mono-furniture mb-2 text-[var(--muted)]">
+              {item.discipline}
+            </p>
+            <h2
+              id="drawer-title"
+              className="font-display-anton text-4xl sm:text-5xl text-[var(--ink)]"
+            >
+              {item.title}
+            </h2>
+          </div>
+
+          {item.craftComponentKey ? (
+            <div className="drawer-craft-bay border-[1.5px] border-[var(--ink)] bg-[var(--paper)] p-4">
+              <div className="mono-furniture mb-3 border-b border-[var(--hairline)] pb-2 text-[var(--red)]">
+                LIVE INTERACTIVE CRAFT // {item.craftComponentKey.toUpperCase()}
+              </div>
+              {item.craftComponentKey === "menu" && (
+                <MenuExample title={item.title} />
+              )}
+              {item.craftComponentKey === "tabs" && (
+                <TabsExample title={item.title} />
+              )}
+              {item.craftComponentKey === "toast" && (
+                <ToastExample title={item.title} />
+              )}
+            </div>
+          ) : (
+            <div className="aspect-[3/2] w-full border-[1.5px] border-[var(--ink)]">
+              <ProjectPlateCanvas slug={item.id} indexCode={item.index} />
+            </div>
+          )}
+
+          <p className="text-base leading-relaxed text-[var(--ink)]">
+            {item.summary}
+          </p>
+
+          {item.highlights.length > 0 && (
+            <div className="border-t border-[var(--hairline)] pt-4">
+              <h3 className="mono-furniture mb-3 text-[var(--muted)]">
+                ENGINEERING & CRAFT NOTES
+              </h3>
+              <ul className="space-y-2.5 text-sm leading-relaxed text-[var(--ink)]">
+                {item.highlights.map((bullet, idx) => (
+                  <li key={idx} className="flex gap-2.5">
+                    <span className="mono-furniture mt-1 text-[var(--red)]">
+                      0{idx + 1}
+                    </span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="border-t border-[var(--hairline)] pt-4">
+            <h3 className="mono-furniture mb-2 text-[var(--muted)]">STACK</h3>
+            <p className="mono-furniture text-[var(--ink)]">{item.stack}</p>
+          </div>
+        </div>
+
+        {(item.liveUrl || item.repoUrl) && (
+          <div className="flex flex-wrap gap-3 border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-5 py-4">
+            {item.liveUrl && (
+              <a
+                href={item.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-furniture border-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
+              >
+                LIVE SITE ↗
+              </a>
+            )}
+            {item.repoUrl && (
+              <a
+                href={item.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-furniture border-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
+              >
+                SOURCE REPO ↗
+              </a>
+            )}
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}

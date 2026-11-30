@@ -50,7 +50,7 @@ function ToastProvider({
       <Toast.Portal>
         <Toast.Viewport
           className={cn(
-            'fixed top-auto z-9999 mx-auto flex w-[250px] sm:w-[400px]',
+            'fixed top-auto z-[100] mx-auto flex w-[250px] sm:w-[400px]',
             position.includes('top') && 'top-6',
             position.includes('bottom') && 'bottom-6',
             position.includes('left') && 'left-4 sm:left-8',

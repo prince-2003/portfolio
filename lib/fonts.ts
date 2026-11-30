@@ -1,24 +1,24 @@
-import { IBM_Plex_Mono, Inter } from "next/font/google";
-import localFont from "next/font/local";
+import { Anton, Inter, Martian_Mono } from "next/font/google";
 
-const ibmPlexMono = IBM_Plex_Mono({
+const anton = Anton({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-ibm-plex-mono",
+  weight: "400",
+  variable: "--font-anton",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
   display: "swap",
-  axes: ["opsz"],
 });
-const karstar = localFont({
-  src: "../public/font/Karstar_Free.ttf",
-  variable: "--font-cursive",
+
+const martianMono = Martian_Mono({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-martian-mono",
   display: "swap",
 });
 
-export { ibmPlexMono, inter, karstar };
-
+export { anton, inter, martianMono };

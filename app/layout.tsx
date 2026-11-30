@@ -1,8 +1,11 @@
+import EditorialFooter from "@/components/editorial/bands/EditorialFooter";
+import RevealObserver from "@/components/editorial/RevealObserver";
+import Topbar from "@/components/editorial/Topbar";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import { ToastProvider } from "@/components/ui/toast";
 import { siteConfig } from "@/config/site";
-import { ibmPlexMono, inter, karstar } from "@/lib/fonts";
-import { ThemeProvider } from "@/providers/theme-provider";
+import userData from "@/config/userData";
+import { anton, inter, martianMono } from "@/lib/fonts";
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
@@ -37,13 +40,15 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${anton.variable} ${inter.variable} ${martianMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
-        {/* Favicons and App Icons */}
         <link rel="icon" type="image/png" sizes="32x32" href="/icon.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        {/* Umami Analytics - Only load if configured */}
         {siteConfig.analytics?.umami?.websiteId && (
           <Script
             src={siteConfig.analytics.umami.url}
@@ -51,8 +56,6 @@ export default function RootLayout({
             strategy="lazyOnload"
           />
         )}
-
-        {/* Microsoft Clarity - Only load if configured */}
         {siteConfig.analytics?.clarity?.projectId && (
           <Script id="clarity-script" strategy="afterInteractive">
             {`
@@ -64,7 +67,6 @@ export default function RootLayout({
             `}
           </Script>
         )}
-        {/* Visitors.now - Only load if configured */}
         {siteConfig.analytics?.visitors?.token && (
           <Script
             src="https://cdn.visitors.now/v.js"
@@ -72,20 +74,17 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body
-        className={`${ibmPlexMono.variable} ${karstar.variable} ${inter.variable} font-sans antialiased bg-site-background noise-overlay min-h-svh`}
-      >
+      <body className="min-h-svh bg-[var(--cream)] font-sans text-[var(--ink)] antialiased">
         <PostHogProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <ToastProvider position="top-right">
-              {children}
-            </ToastProvider>
-          </ThemeProvider>
+          <ToastProvider position="bottom-right">
+            <RevealObserver />
+            <Topbar
+              brandName={userData.personalInfo.name}
+              sections={userData.sections}
+            />
+            {children}
+            <EditorialFooter />
+          </ToastProvider>
         </PostHogProvider>
       </body>
     </html>

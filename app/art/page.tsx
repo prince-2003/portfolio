@@ -10,8 +10,6 @@ import React, { useEffect, useMemo, useState } from "react";
 
 import { reverseArray } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button";
-
 interface PhotographyAsset {
   url: string;
   title?: string;
@@ -40,39 +38,20 @@ const GAP = 30;
 const INITIAL_PADDING = 100;
 
 const MY_PHOTOGRAPHY: PhotographyAsset[] = reverseArray([
-  { url: "/pfp.png" },
-  { url: "/apple-icon.png" },
-  { url: "/images/ai/0003.webp" },
-  { url: "/images/ai/0004.webp" },
-  { url: "/images/ai/0005.webp" },
-  { url: "/images/ai/0006.webp" },
-  { url: "/images/ai/0007.webp" },
-  { url: "/images/ai/0008.webp" },
-  { url: "/images/ai/0009.webp" },
-  { url: "/images/ai/0010.webp" },
-  { url: "/images/ai/0011.webp" },
-  { url: "/images/ai/0012.webp" },
-  { url: "/images/ai/0013.webp" },
-  { url: "/images/ai/0014.webp" },
-  { url: "/images/ai/0015.webp" },
-  { url: "/images/ai/0016.webp" },
-  { url: "/images/ai/0017.webp" },
-  { url: "/images/ai/0018.webp" },
-  { url: "/images/ai/0019.webp" },
-  { url: "/images/ai/0020.webp" },
-  { url: "/images/ai/0021.webp" },
-  { url: "/images/ai/0022.webp" },
-  { url: "/images/ai/0023.webp" },
-  { url: "/images/ai/0024.webp" },
-  { url: "/images/ai/0025.webp" },
-  { url: "/images/ai/0026.webp" },
-  { url: "/images/ai/0027.webp" },
-  { url: "/images/ai/0028.webp" },
-  { url: "/images/ai/0029.webp" },
-  { url: "/images/ai/0030.webp" },
-  { url: "/images/ai/0031.webp" },
-  { url: "/images/ai/0032.webp" },
-  { url: "/images/ai/0033.webp" },
+  { url: "/pfp.png", title: "Portrait Study" },
+  { url: "/apple-icon.png", title: "Emblem Mark" },
+  { url: "/projects/anubhav.webp", title: "Anubhav Archive" },
+  { url: "/projects/meet-bot.webp", title: "Meet-Bot Relay" },
+  { url: "/projects/pixa.webp", title: "Pixa/UI Plate" },
+  { url: "/projects/stashr.webp", title: "Stashr Index" },
+  { url: "/work/bounce-daily.png", title: "Bounce Daily" },
+  { url: "/work/breethr.png", title: "Breethr" },
+  { url: "/work/cauldron.png", title: "Cauldron" },
+  { url: "/work/kalyxa.png", title: "Kalyxa" },
+  { url: "/work/karigar.png", title: "Karigar" },
+  { url: "/work/litmus.png", title: "Litmus" },
+  { url: "/work/opensight.png", title: "Opensight" },
+  { url: "/work/pin-it.png", title: "Pin-It" },
 ]);
 
 export default function InfiniteGrid() {
@@ -136,16 +115,33 @@ export default function InfiniteGrid() {
     mapY.set(mapY.get() + info.delta.y);
   };
 
-  const viewport = "h-screen w-screen overflow-hidden relative touch-none bg-neutral-50";
+  const viewport =
+    "h-svh w-full overflow-hidden relative touch-none bg-[var(--cream)] pt-12";
 
   if (winSize.w === 0) return <div className={viewport} />;
 
   return (
-    <>
+    <div className="relative bg-[var(--cream)] text-[var(--ink)]">
+      <div className="fixed inset-x-0 top-12 z-30 flex items-center justify-between gap-4 border-b-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-4 py-2.5 sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="mono-furniture text-[var(--red)]">ART ARCHIVE</span>
+          <span className="mono-furniture hidden text-[var(--muted)] sm:inline">
+            DRAG OR SCROLL TO PAN CANVAS
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsFullView((prev) => !prev)}
+          className="mono-furniture cursor-pointer border-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-3 py-1 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
+        >
+          {isFullView ? "MUTE VEIL" : "FULL CLARITY"}
+        </button>
+      </div>
+
       <div className={viewport} onWheel={handleWheel}>
-        {!isFullView && <div className="fixed inset-0 bg-black/50 pointer-events-none z-3" />}
-        <Button className="z-999999 absolute" onClick={() => setIsFullView(true)}> Full View </Button>
-        <Button className="z-999999 absolute" onClick={() => setIsFullView(false)}> Close </Button>
+        {!isFullView && (
+          <div className="pointer-events-none fixed inset-0 z-[3] bg-[var(--loam)]/25" />
+        )}
 
         <motion.div
           className="w-full h-full absolute inset-0"
@@ -167,7 +163,7 @@ export default function InfiniteGrid() {
           ))}
         </motion.div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -209,16 +205,23 @@ function GridItem({
 
   return (
     <motion.div
-      className="group absolute bg-neutral-100 user-select-none will-change-transform overflow-hidden"
+      className="group absolute flex flex-col overflow-hidden border-[1.5px] border-[var(--ink)] bg-[var(--paper)] select-none will-change-transform"
       style={{ x, y, opacity, width: CELL_WIDTH, height: CELL_HEIGHT }}
     >
-      <img
-        src={data.url}
-        className="w-full h-full object-cover pointer-events-none transition-transform duration-800 cubic-bezier(0.16, 1, 0.3, 1) group-hover:scale-110"
-        alt={data.title || "Alt image description"}
-        loading="lazy"
-      />
-      <p className="absolute select-none bottom-4 left-4 text-xs text-muted-foreground font-mono font-medium text-uppercase mix-blend-difference">INDX. {index.toString().padStart(9, "0")}</p>
+      <div className="relative flex-1 overflow-hidden border-b-[1.5px] border-[var(--ink)] bg-[var(--cream)]">
+        <img
+          src={data.url}
+          className="h-full w-full object-cover pointer-events-none transition-transform duration-700 group-hover:scale-105"
+          alt={data.title || "Editorial archive frame"}
+          loading="lazy"
+        />
+      </div>
+      <div className="flex items-center justify-between bg-[var(--paper)] px-3 py-2">
+        <span className="mono-furniture text-[var(--red)]">
+          INDX. {index.toString().padStart(4, "0")}
+        </span>
+        <span className="mono-furniture text-[var(--muted)]">PLATE</span>
+      </div>
     </motion.div>
   );
 }
