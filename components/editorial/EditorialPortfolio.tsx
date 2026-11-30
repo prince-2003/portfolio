@@ -78,7 +78,7 @@ export default function EditorialPortfolio({
   const dossierRef = useRef<HTMLElement | null>(null);
   const experienceRef = useRef<HTMLElement | null>(null);
 
-  const [packetPhase, setPacketPhase] = useState(-1);
+  const [packetPhase, setPacketPhase] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [inspectedItem, setInspectedItem] =
     useState<ArchiveLedgerItem | null>(null);

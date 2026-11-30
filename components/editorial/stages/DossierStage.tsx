@@ -1,7 +1,7 @@
 "use client";
 
 import type { DossierConfig } from "@/types";
-import { useState, type CSSProperties, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import DossierBlueprintCanvas from "../plates/DossierBlueprintCanvas";
 import SplitText from "../SplitText";
 
@@ -12,18 +12,17 @@ interface DossierStageProps {
 }
 
 const PHASE_CUES = [
-  "01 // INDEX CORE STACK",
-  "02 // VERIFY PRODUCTION PROOF",
-  "03 // STAMP AVAILABILITY WINDOW",
-  "04 // OPEN PERFORATION STUB",
+  { label: "01 // INDEX CORE STACK", targetP4: 0.05 },
+  { label: "02 // VERIFY PRODUCTION PROOF", targetP4: 0.3 },
+  { label: "03 // STAMP AVAILABILITY WINDOW", targetP4: 0.56 },
+  { label: "04 // OPEN PERFORATION STUB", targetP4: 0.84 },
 ];
 
 function getStatusLabel(phase: number): string {
   if (phase >= 3) return "PERFORATION OPEN // READY";
   if (phase === 2) return "STAMPING WINDOW // 03";
   if (phase === 1) return "BENCHMARK CONFIRMED // 02";
-  if (phase === 0) return "LOADING DOSSIER // 01";
-  return "STANDBY // SCROLL TO PRINT";
+  return "LOADING DOSSIER // 01";
 }
 
 export default function DossierStage({
@@ -44,6 +43,18 @@ export default function DossierStage({
   };
 
   const stubOpen = phase >= 3;
+
+  const jumpToPhase = (targetP4: number) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const absoluteTop = window.scrollY + rect.top;
+    const span = Math.max(1, stage.offsetHeight - window.innerHeight);
+    window.scrollTo({
+      top: absoluteTop + span * targetP4,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <section
@@ -88,17 +99,18 @@ export default function DossierStage({
               {PHASE_CUES.map((cue, idx) => {
                 const active = phase >= idx;
                 return (
-                  <li
-                    key={cue}
-                    data-rev=""
-                    style={{ "--d": `${idx * 60}ms` } as CSSProperties}
-                    className={`mono-furniture border-l-2 pl-3 ${
-                      active
-                        ? "border-[var(--red)] text-[var(--cream)]"
-                        : "border-[var(--hairline-dark)] text-[var(--muted-dark)]"
-                    }`}
-                  >
-                    {cue}
+                  <li key={cue.label}>
+                    <button
+                      type="button"
+                      onClick={() => jumpToPhase(cue.targetP4)}
+                      className={`mono-furniture w-full cursor-pointer border-l-2 pl-3 text-left transition-opacity duration-200 ${
+                        active
+                          ? "border-[var(--red)] text-[var(--cream)] opacity-100"
+                          : "border-[var(--hairline-dark)] text-[var(--muted-dark)] opacity-55 hover:opacity-90"
+                      }`}
+                    >
+                      {cue.label}
+                    </button>
                   </li>
                 );
               })}

@@ -118,11 +118,10 @@ export default function ScrollChoreographer({
         `${(-18 * p4).toFixed(2)}px`
       );
 
-      let nextPhase = -1;
+      let nextPhase = 0;
       if (isBelowLg || p4 >= 0.76) nextPhase = 3;
       else if (p4 >= 0.52) nextPhase = 2;
       else if (p4 >= 0.26) nextPhase = 1;
-      else if (p4 >= 0.02) nextPhase = 0;
 
       if (nextPhase !== lastPacketPhase) {
         lastPacketPhase = nextPhase;
