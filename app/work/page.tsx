@@ -1,4 +1,4 @@
-import ImageModal from "@/components/ui/image-modal";
+import { mdxComponents } from "@/components/editorial/mdxComponents";
 import fs from "fs";
 import matter from "gray-matter";
 import type { Metadata } from "next";
@@ -6,69 +6,14 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import path from "path";
-import React from "react";
 
 interface WorkMatter {
   title: string;
   description: string;
 }
 
-const components = {
-  h1: ({ children }: { children: React.ReactNode }) => (
-    <h1 className="font-display-anton mb-6 mt-8 text-3xl sm:text-4xl text-[var(--ink)]">
-      {children}
-    </h1>
-  ),
-  h2: ({ children }: { children: React.ReactNode }) => (
-    <h2 className="font-display-anton mb-4 mt-8 text-2xl sm:text-3xl text-[var(--ink)]">
-      {children}
-    </h2>
-  ),
-  h3: ({ children }: { children: React.ReactNode }) => (
-    <h3 className="font-display-anton mb-3 mt-6 text-xl text-[var(--ink)]">
-      {children}
-    </h3>
-  ),
-  p: ({ children }: { children: React.ReactNode }) => {
-    const hasBlockElements = React.Children.toArray(children).some(
-      (child) => React.isValidElement(child) && child.type === "div"
-    );
-
-    if (hasBlockElements) {
-      return (
-        <div className="mb-4 max-w-[68ch] text-base leading-relaxed text-[var(--ink)]/85">
-          {children}
-        </div>
-      );
-    }
-
-    return (
-      <p className="mb-4 max-w-[68ch] text-base leading-relaxed text-[var(--ink)]/85">
-        {children}
-      </p>
-    );
-  },
-  ul: ({ children }: { children: React.ReactNode }) => (
-    <ul className="mb-4 list-disc list-inside space-y-2 text-[var(--ink)]/85">
-      {children}
-    </ul>
-  ),
-  li: ({ children }: { children: React.ReactNode }) => (
-    <li className="text-[var(--ink)]/85">{children}</li>
-  ),
-  strong: ({ children }: { children: React.ReactNode }) => (
-    <strong className="font-semibold text-[var(--ink)]">{children}</strong>
-  ),
-  img: ({ src, alt }: { src?: string; alt?: string }) => (
-    <ImageModal src={src ?? ""} alt={alt ?? ""} />
-  ),
-  code: ({ children }: { children: React.ReactNode }) => (
-    <code className="border border-[var(--hairline)] bg-[var(--cream)] px-1.5 py-0.5 font-mono text-sm text-[var(--ink)]">
-      {children}
-    </code>
-  ),
-  hr: () => <hr className="my-8 border-t border-[var(--hairline)]" />,
-};
+// Read once at build time; the page is fully static.
+export const dynamic = "force-static";
 
 async function getWorkContent() {
   const filePath = path.join(process.cwd(), "content", "work.mdx");
@@ -128,7 +73,7 @@ export default async function WorkPage() {
         </h1>
 
         <div className="prose max-w-none border-t border-[var(--hairline)] pt-6 [&_img]:my-6 [&_img]:border-[1.5px] [&_img]:border-[var(--ink)]">
-          <MDXRemote source={content} components={components} />
+          <MDXRemote source={content} components={mdxComponents} />
         </div>
       </article>
     </main>

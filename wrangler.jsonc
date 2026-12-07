@@ -12,12 +12,6 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "kv_namespaces": [
-    {
-      "binding": "NEXT_INC_CACHE_KV",
-      "id": "e280cd20b2154d3b840b65dd0fe30ec4"
-    }
-  ],
   "images": {
     "binding": "IMAGES"
   }

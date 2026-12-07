@@ -1,8 +1,8 @@
 "use client";
 
-import type { FaqItem } from "@/types";
+import type { FaqItem, HomeSectionsConfig } from "@/types";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { memo, type CSSProperties } from "react";
 import SplitText from "../SplitText";
 
 export interface BlogSummary {
@@ -15,9 +15,11 @@ export interface BlogSummary {
 interface WritingFaqBandProps {
   blogs: BlogSummary[];
   faqs: FaqItem[];
+  config: HomeSectionsConfig["writing"];
+  number: string;
 }
 
-export default function WritingFaqBand({ blogs, faqs }: WritingFaqBandProps) {
+function WritingFaqBand({ blogs, faqs, config, number }: WritingFaqBandProps) {
   return (
     <section
       id="writing"
@@ -29,16 +31,16 @@ export default function WritingFaqBand({ blogs, faqs }: WritingFaqBandProps) {
         <div className="space-y-6">
           <div className="border-b-[1.5px] border-[var(--ink)] pb-4">
             <p className="mono-furniture mb-1 text-[var(--red)]" data-rev="">
-              07A / WRITING & NOTES
+              {number}A / {config.label}
             </p>
             <h2 className="font-display-anton text-4xl sm:text-5xl">
-              <SplitText text="FIELD DISPATCHES" />
+              <SplitText text={config.heading} />
             </h2>
           </div>
 
           {blogs.length === 0 ? (
             <p className="mono-furniture text-[var(--muted)]">
-              NO DISPATCHES PUBLISHED YET
+              {config.emptyText}
             </p>
           ) : (
             <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
@@ -77,10 +79,10 @@ export default function WritingFaqBand({ blogs, faqs }: WritingFaqBandProps) {
           <div className="space-y-6">
             <div className="border-b-[1.5px] border-[var(--ink)] pb-4">
               <p className="mono-furniture mb-1 text-[var(--red)]" data-rev="">
-                07B / SPECIFICATIONS & FAQ
+                {number}B / {config.faqLabel}
               </p>
               <h2 className="font-display-anton text-4xl sm:text-5xl">
-                <SplitText text="COMMON QUERIES" />
+                <SplitText text={config.faqHeading} />
               </h2>
             </div>
 
@@ -110,3 +112,5 @@ export default function WritingFaqBand({ blogs, faqs }: WritingFaqBandProps) {
     </section>
   );
 }
+
+export default memo(WritingFaqBand);

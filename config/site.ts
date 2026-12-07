@@ -1,35 +1,31 @@
-const getSiteUrl = () => {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
-  if (process.env.NEXT_PUBLIC_VERCEL_URL)
-    return `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`;
-  return "https://lokendra-tech.vercel.app";
-};
+import { profile } from "./profile";
+
+const DEFAULT_SITE_URL = "https://lokiii.me";
 
 export const siteConfig = {
-  name: "Lokendra Kushwah",
+  name: profile.name,
   description: "A software engineer who codes and designs with purpose.",
-  url: getSiteUrl(),
+  url: process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL,
+  /** Default social preview image (1200px wide, kept small for link unfurlers). */
+  ogImage: "/openGraph.jpg",
 
-  // Personal Information
   author: {
-    name: "Lokendra Kushwah",
-    email: "lokendrakushwah8051@gmail.com",
-    twitter: "@lokendratwt",
-    github: "lokendrakushwah12",
-    linkedin: "lokendrakushwah",
+    name: profile.name,
+    email: profile.email,
+    twitter: `@${profile.twitter}`,
+    github: profile.github,
+    linkedin: profile.linkedin,
   },
 
-  // Leave empty objects or comment out sections you don't want to use
+  // Each tracker only loads when its env var is set.
   analytics: {
     visitors: {
       token: process.env.NEXT_PUBLIC_VISITORS_TOKEN,
     },
-    // Umami Analytics
     umami: {
       websiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,
       url: process.env.NEXT_PUBLIC_UMAMI_URL,
     },
-    // Microsoft Clarity
     clarity: {
       projectId: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
     },

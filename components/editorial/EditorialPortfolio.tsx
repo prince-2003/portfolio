@@ -1,10 +1,11 @@
 "use client";
 
-import type { ArchiveLedgerItem, UserData } from "@/types";
-import { useMemo, useRef, useState } from "react";
+import { enabledSections, sectionNumbers } from "@/lib/sections";
+import type { ArchiveLedgerItem, HomeSectionId, UserData } from "@/types";
+import dynamic from "next/dynamic";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import ArchiveLedgerBand from "./bands/ArchiveLedgerBand";
 import WritingFaqBand, { type BlogSummary } from "./bands/WritingFaqBand";
-import InspectionDrawer from "./InspectionDrawer";
 import ScrollChoreographer from "./ScrollChoreographer";
 import DossierStage from "./stages/DossierStage";
 import ExperienceStage from "./stages/ExperienceStage";
@@ -12,61 +13,23 @@ import HeroStage from "./stages/HeroStage";
 import ManifestoStage from "./stages/ManifestoStage";
 import WorkRailStage from "./stages/WorkRailStage";
 
+// The drawer (and the craft demos inside it) only load when something is
+// inspected for the first time.
+const InspectionDrawer = dynamic(() => import("./InspectionDrawer"), {
+  ssr: false,
+});
+
 interface EditorialPortfolioProps {
   userData: UserData;
   blogs: BlogSummary[];
 }
 
-const UI_CRAFT_ITEMS: ArchiveLedgerItem[] = [
-  {
-    id: "craft-menu",
-    index: "C1",
-    title: "MENU CRAFT",
-    category: "UI CRAFTS",
-    discipline: "INTERACTION · BASE UI",
-    stack: "REACT · BASE UI · TAILWIND",
-    statusMark: "CRAFT / 01",
-    summary:
-      "Keyboard-accessible dropdown menu primitive with crisp state transitions and audio-tactile feedback.",
-    highlights: [
-      "Full keyboard navigation and focus-ring discipline.",
-      "Zero-radius warm-print surface overrides inside the inspection bay.",
-    ],
-    craftComponentKey: "menu",
-  },
-  {
-    id: "craft-tabs",
-    index: "C2",
-    title: "INTERACTIVE TABS",
-    category: "UI CRAFTS",
-    discipline: "NAVIGATION · STATE",
-    stack: "REACT · BASE UI · MOTION",
-    statusMark: "CRAFT / 02",
-    summary:
-      "Composable tab strip with shared active indicator and keyboard arrow-key support.",
-    highlights: [
-      "Deterministic tab selection without layout shift.",
-      "Accessible ARIA tablist semantics.",
-    ],
-    craftComponentKey: "tabs",
-  },
-  {
-    id: "craft-toast",
-    index: "C3",
-    title: "TOAST SYSTEM",
-    category: "UI CRAFTS",
-    discipline: "FEEDBACK · PORTAL",
-    stack: "REACT · BASE UI · TOAST MANAGER",
-    statusMark: "CRAFT / 03",
-    summary:
-      "Imperative toast notification queue supporting default, info, success, warning, loading, and error states.",
-    highlights: [
-      "Backed by root ToastProvider and imperative toastManager.",
-      "Accessible status announcements without blocking interaction.",
-    ],
-    craftComponentKey: "toast",
-  },
-];
+function toSlug(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 export default function EditorialPortfolio({
   userData,
@@ -78,23 +41,23 @@ export default function EditorialPortfolio({
   const dossierRef = useRef<HTMLElement | null>(null);
   const experienceRef = useRef<HTMLElement | null>(null);
 
+  // Scroll-driven state. The stages are memoised, so a phase/chapter change
+  // only re-renders the one stage that reads it.
   const [packetPhase, setPacketPhase] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [inspectedItem, setInspectedItem] =
     useState<ArchiveLedgerItem | null>(null);
+  const closeDrawer = useCallback(() => setInspectedItem(null), []);
 
-  const mappedProjects: ArchiveLedgerItem[] = useMemo(() => {
-    return userData.projects.map((project, idx) => {
-      const slug =
-        project.id ||
-        project.title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "");
+  const { sections } = userData;
+  const order = useMemo(() => enabledSections(userData), [userData]);
+  const numbers = useMemo(() => sectionNumbers(userData), [userData]);
+
+  const { featuredProjects, archiveItems } = useMemo(() => {
+    const mapped = userData.projects.map((project, idx) => {
       const indexCode = String(idx + 1).padStart(2, "0");
-
-      return {
-        id: slug,
+      const item: ArchiveLedgerItem = {
+        id: project.id || toSlug(project.title),
         index: indexCode,
         title: project.title.toUpperCase(),
         category: project.category ?? "PRODUCT",
@@ -109,22 +72,96 @@ export default function EditorialPortfolio({
         liveUrl: project.Livelink,
         repoUrl: project.gitHubLink ?? undefined,
       };
+      return { item, featured: Boolean(project.featured) };
     });
-  }, [userData.projects]);
 
-  const featuredProjects = useMemo(() => {
-    const flagged = mappedProjects.filter((_, idx) => userData.projects[idx]?.featured);
-    return flagged.length > 0 ? flagged : mappedProjects;
-  }, [mappedProjects, userData.projects]);
+    const all = mapped.map((m) => m.item);
+    const featured = mapped.filter((m) => m.featured).map((m) => m.item);
+    const rest = mapped.filter((m) => !m.featured).map((m) => m.item);
 
-  const archiveItems = useMemo(() => {
-    const nonFeatured = mappedProjects.filter(
-      (_, idx) => !userData.projects[idx]?.featured
-    );
-    const ledgerProjects =
-      nonFeatured.length > 0 ? nonFeatured : mappedProjects;
-    return [...ledgerProjects, ...UI_CRAFT_ITEMS];
-  }, [mappedProjects, userData.projects]);
+    return {
+      featuredProjects: featured.length > 0 ? featured : all,
+      archiveItems: [...(rest.length > 0 ? rest : all), ...userData.crafts],
+    };
+  }, [userData.projects, userData.crafts]);
+
+  const renderSection = (id: HomeSectionId): ReactNode => {
+    switch (id) {
+      case "hero":
+        return (
+          <HeroStage
+            key={id}
+            stageRef={heroRef}
+            hero={userData.hero}
+            discipline={userData.personalInfo.profession}
+            scrollSvh={sections.hero.scrollSvh}
+          />
+        );
+      case "manifesto":
+        return (
+          <ManifestoStage
+            key={id}
+            stageRef={manifestoRef}
+            statement={userData.manifesto}
+            config={sections.manifesto}
+            number={numbers.manifesto}
+          />
+        );
+      case "work":
+        return (
+          <WorkRailStage
+            key={id}
+            stageRef={railRef}
+            projects={featuredProjects}
+            onInspect={setInspectedItem}
+            config={sections.work}
+            number={numbers.work}
+          />
+        );
+      case "dossier":
+        return (
+          <DossierStage
+            key={id}
+            stageRef={dossierRef}
+            dossier={userData.dossier}
+            phase={packetPhase}
+            config={sections.dossier}
+            number={numbers.dossier}
+          />
+        );
+      case "experience":
+        return (
+          <ExperienceStage
+            key={id}
+            stageRef={experienceRef}
+            experience={userData.experience}
+            activeChapter={activeChapter}
+            config={sections.experience}
+            number={numbers.experience}
+          />
+        );
+      case "archive":
+        return (
+          <ArchiveLedgerBand
+            key={id}
+            items={archiveItems}
+            onInspect={setInspectedItem}
+            config={sections.archive}
+            number={numbers.archive}
+          />
+        );
+      case "writing":
+        return (
+          <WritingFaqBand
+            key={id}
+            blogs={blogs}
+            faqs={userData.faqs}
+            config={sections.writing}
+            number={numbers.writing}
+          />
+        );
+    }
+  };
 
   return (
     <>
@@ -139,62 +176,11 @@ export default function EditorialPortfolio({
         onSeasonChapterChange={setActiveChapter}
       />
 
-      <main>
-        {userData.sections.hero && (
-          <HeroStage
-            stageRef={heroRef}
-            hero={userData.hero}
-            discipline={userData.personalInfo.profession}
-          />
-        )}
+      <main>{order.map(renderSection)}</main>
 
-        {userData.sections.manifesto && (
-          <ManifestoStage
-            stageRef={manifestoRef}
-            statement={userData.manifesto}
-          />
-        )}
-
-        {userData.sections.work && (
-          <WorkRailStage
-            stageRef={railRef}
-            projects={featuredProjects}
-            onInspect={setInspectedItem}
-          />
-        )}
-
-        {userData.sections.dossier && (
-          <DossierStage
-            stageRef={dossierRef}
-            dossier={userData.dossier}
-            phase={packetPhase}
-          />
-        )}
-
-        {userData.sections.experience && (
-          <ExperienceStage
-            stageRef={experienceRef}
-            experience={userData.experience}
-            activeChapter={activeChapter}
-          />
-        )}
-
-        {userData.sections.archive && (
-          <ArchiveLedgerBand
-            items={archiveItems}
-            onInspect={setInspectedItem}
-          />
-        )}
-
-        {userData.sections.writing && (
-          <WritingFaqBand blogs={blogs} faqs={userData.faqs} />
-        )}
-      </main>
-
-      <InspectionDrawer
-        item={inspectedItem}
-        onClose={() => setInspectedItem(null)}
-      />
+      {inspectedItem && (
+        <InspectionDrawer item={inspectedItem} onClose={closeDrawer} />
+      )}
     </>
   );
 }

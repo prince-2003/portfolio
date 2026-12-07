@@ -1,12 +1,18 @@
-export const PALETTE = {
-  cream: "#e7e2d8",
-  ink: "#171717",
-  red: "#ef493c",
-  deepRed: "#b92725",
-  paper: "#fffdf8",
-  loam: "#241a12",
-} as const;
+import { palette, withAlpha } from "@/config/theme";
 
+export { withAlpha };
+
+/** Canvas colours come from the shared theme config. */
+export const PALETTE = palette;
+
+/** Ink at a given alpha, the most common canvas stroke. */
+export const inkAlpha = (alpha: number) => withAlpha(palette.ink, alpha);
+
+/**
+ * Sizes the backing store for the device pixel ratio (capped at 2) and sets
+ * the matching transform. Call on resize only: the transform persists
+ * between frames as long as the canvas size doesn't change.
+ */
 export function setupHiDpiCanvas(
   canvas: HTMLCanvasElement,
   width: number,
@@ -39,8 +45,8 @@ export function drawRegistrationMarks(
   ctx.strokeStyle = color;
   ctx.lineWidth = 1;
 
-  // Top-left
   ctx.beginPath();
+  // Top-left
   ctx.moveTo(pad, pad + len);
   ctx.lineTo(pad, pad);
   ctx.lineTo(pad + len, pad);

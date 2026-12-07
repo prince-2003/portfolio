@@ -1,7 +1,8 @@
 "use client";
 
-import type { ArchiveLedgerItem } from "@/types";
+import type { ArchiveLedgerItem, HomeSectionsConfig } from "@/types";
 import {
+  memo,
   useEffect,
   useRef,
   useState,
@@ -15,12 +16,16 @@ interface WorkRailStageProps {
   stageRef: RefObject<HTMLElement | null>;
   projects: ArchiveLedgerItem[];
   onInspect: (item: ArchiveLedgerItem) => void;
+  config: HomeSectionsConfig["work"];
+  number: string;
 }
 
-export default function WorkRailStage({
+function WorkRailStage({
   stageRef,
   projects,
   onInspect,
+  config,
+  number,
 }: WorkRailStageProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -30,11 +35,13 @@ export default function WorkRailStage({
   useEffect(() => {
     const viewport = viewportRef.current;
     const track = trackRef.current;
-    if (!viewport || !track) return;
+    const stage = stageRef.current;
+    if (!viewport || !track || !stage) return;
 
+    // Scoped to the stage so the rail's transform is the only thing it touches.
     const computeOverflow = () => {
       const overflow = Math.max(0, track.scrollWidth - viewport.clientWidth);
-      document.documentElement.style.setProperty(
+      stage.style.setProperty(
         "--rail-overflow",
         `${overflow.toFixed(2)}px`
       );
@@ -47,7 +54,7 @@ export default function WorkRailStage({
     computeOverflow();
 
     return () => observer.disconnect();
-  }, [projects.length]);
+  }, [projects.length, stageRef]);
 
   const stepToCard = (nextIdx: number) => {
     const clamped = Math.max(0, Math.min(projects.length - 1, nextIdx));
@@ -77,16 +84,16 @@ export default function WorkRailStage({
       ref={stageRef}
       aria-label="Selected Works Rail"
       className="stage-pinned stage-mobile-flow border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] text-[var(--ink)]"
-      style={{ height: hasOverflow ? "340svh" : "auto" }}
+      style={{ height: hasOverflow ? `${config.scrollSvh}svh` : "auto" }}
     >
       <div className="stage__sticky flex flex-col justify-between gap-6 px-4 py-16 sm:px-6 md:gap-0 md:pb-8 md:pt-20">
         <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mono-furniture mb-1 text-[var(--red)]" data-rev="">
-              03 / SELECTED BUILDS
+              {number} / {config.label}
             </p>
             <h2 className="font-display-anton text-4xl sm:text-5xl">
-              <SplitText text="SPECIMEN WORK RAIL" />
+              <SplitText text={config.heading} />
             </h2>
           </div>
           {hasOverflow && (
@@ -95,7 +102,7 @@ export default function WorkRailStage({
               data-rev=""
               style={{ "--d": "80ms" } as CSSProperties}
             >
-              SCROLL OR STEP TO WALK THE RAIL →
+              {config.hint}
             </p>
           )}
         </div>
@@ -187,3 +194,5 @@ export default function WorkRailStage({
     </section>
   );
 }
+
+export default memo(WorkRailStage);

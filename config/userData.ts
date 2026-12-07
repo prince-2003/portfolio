@@ -1,3 +1,4 @@
+import { profile, profileLinks } from "@/config/profile";
 import { techStack } from "@/config/techStack";
 import type { UserData } from "@/types";
 
@@ -6,40 +7,109 @@ const coreStackSummary = techStack
   .map((item) => item.name.toUpperCase())
   .join(" · ");
 
+const displayName = profile.name.toUpperCase();
+
 const userData: UserData = {
   personalInfo: {
-    name: "LOKENDRA KUSHWAH",
+    name: displayName,
     profession: "SOFTWARE ENGINEER",
-    email: "Lokendrakushwah8051@gmail.com",
-    github: "https://github.com/lokendrakushwah12",
-    twitter: "https://x.com/lokendratwt",
-    linkedin: "https://www.linkedin.com/in/lokendrakushwah",
+    email: profile.email,
+    github: profileLinks.github,
+    twitter: profileLinks.twitter,
+    linkedin: profileLinks.linkedin,
   },
+
+  /**
+   * Home page sections. Reorder `order` to move sections around; set
+   * `enabled: false` to hide one. Section numbers ("03 / ...") and the nav
+   * follow automatically.
+   */
   sections: {
-    hero: true,
-    manifesto: true,
-    work: true,
-    dossier: true,
-    experience: true,
-    archive: true,
-    writing: true,
-    gallery: true,
-    art: true,
+    order: [
+      "hero",
+      "manifesto",
+      "work",
+      "dossier",
+      "experience",
+      "archive",
+      "writing",
+    ],
+    hero: { enabled: true, scrollSvh: 280 },
+    manifesto: { enabled: true, label: "ENGINEERING THESIS", scrollSvh: 260 },
+    work: {
+      enabled: true,
+      label: "SELECTED BUILDS",
+      heading: "SPECIMEN WORK RAIL",
+      hint: "SCROLL OR STEP TO WALK THE RAIL →",
+      navLabel: "WORK",
+      scrollSvh: 340,
+    },
+    dossier: {
+      enabled: true,
+      label: "DEVELOPER DOSSIER",
+      heading: "LIVE SPEC SHEET",
+      navLabel: "DOSSIER",
+      scrollSvh: 420,
+    },
+    experience: {
+      enabled: true,
+      label: "EXPERIENCE TOPOGRAPHY",
+      heading: "FIELD CHRONOLOGY",
+      navLabel: "EXPERIENCE",
+      scrollSvhBase: 140,
+      scrollSvhPerEntry: 55,
+    },
+    archive: {
+      enabled: true,
+      label: "RULED ARCHIVE & UI CRAFTS",
+      heading: "INDEX LEDGER",
+      navLabel: "ARCHIVE",
+      filters: ["ALL", "PRODUCT", "SYSTEMS", "DESIGN", "UI CRAFTS"],
+    },
+    writing: {
+      enabled: true,
+      label: "WRITING & NOTES",
+      heading: "FIELD DISPATCHES",
+      navLabel: "WRITING",
+      emptyText: "NO DISPATCHES PUBLISHED YET",
+      faqLabel: "SPECIFICATIONS & FAQ",
+      faqHeading: "COMMON QUERIES",
+    },
   },
+
+  /** Standalone pages linked from the nav and footer. */
+  pages: {
+    proofOfWork: {
+      enabled: true,
+      href: "/work",
+      footerLabel: "PROOF OF WORK",
+    },
+    gallery: {
+      enabled: true,
+      href: "/design",
+      navLabel: "GALLERY",
+      footerLabel: "DESIGN GALLERY",
+    },
+    art: {
+      enabled: true,
+      href: "/art",
+      navLabel: "ART",
+      footerLabel: "ART ARCHIVE",
+    },
+  },
+
   hero: {
     roleLine: "SOFTWARE & SYSTEMS ENGINEER",
-    brandLine: "LOKENDRA KUSHWAH",
+    brandLine: displayName,
     edition: "ED. 2026",
     location: "INDIA · REMOTE",
   },
   manifesto:
     "I BUILD STANDOUT PRODUCTS BY BLENDING PROBLEM-SOLVING WITH DESIGN THINKING.",
-  about:
-    "Hello, I'm Lokendra. A software engineer who codes and designs with purpose. I build standout products by blending problem-solving with design thinking — getting 1% better every day.",
   dossier: {
     specimenId: "SPECIMEN NO. 01",
     locationTag: "IN · UTC+5:30",
-    fullName: "LOKENDRA KUSHWAH",
+    fullName: displayName,
     disciplineLine: "SOFTWARE & FRONTEND SYSTEMS",
     bioLede:
       "A software engineer who codes and designs with purpose. Building resilient interfaces, developer tooling, and high-throughput web products.",
@@ -48,7 +118,19 @@ const userData: UserData = {
     windowRowValue: "2026 · OPEN TO CONVERSATIONS",
     // Drop your PDF at public/resume.pdf and set resumeUrl: "/resume.pdf"
     resumeUrl: undefined,
-    email: "Lokendrakushwah8051@gmail.com",
+    email: profile.email,
+    phaseCues: [
+      "01 // INDEX CORE STACK",
+      "02 // VERIFY PRODUCTION PROOF",
+      "03 // STAMP AVAILABILITY WINDOW",
+      "04 // OPEN PERFORATION STUB",
+    ],
+    phaseStatus: [
+      "LOADING DOSSIER // 01",
+      "BENCHMARK CONFIRMED // 02",
+      "STAMPING WINDOW // 03",
+      "PERFORATION OPEN // READY",
+    ],
   },
   experience: [
     {
@@ -206,6 +288,56 @@ const userData: UserData = {
       ],
     },
   ],
+  crafts: [
+    {
+      id: "craft-menu",
+      index: "C1",
+      title: "MENU CRAFT",
+      category: "UI CRAFTS",
+      discipline: "INTERACTION · BASE UI",
+      stack: "REACT · BASE UI · TAILWIND",
+      statusMark: "CRAFT / 01",
+      summary:
+        "Keyboard-accessible dropdown menu primitive with crisp state transitions and audio-tactile feedback.",
+      highlights: [
+        "Full keyboard navigation and focus-ring discipline.",
+        "Zero-radius warm-print surface overrides inside the inspection bay.",
+      ],
+      craftComponentKey: "menu",
+    },
+    {
+      id: "craft-tabs",
+      index: "C2",
+      title: "INTERACTIVE TABS",
+      category: "UI CRAFTS",
+      discipline: "NAVIGATION · STATE",
+      stack: "REACT · BASE UI · MOTION",
+      statusMark: "CRAFT / 02",
+      summary:
+        "Composable tab strip with shared active indicator and keyboard arrow-key support.",
+      highlights: [
+        "Deterministic tab selection without layout shift.",
+        "Accessible ARIA tablist semantics.",
+      ],
+      craftComponentKey: "tabs",
+    },
+    {
+      id: "craft-toast",
+      index: "C3",
+      title: "TOAST SYSTEM",
+      category: "UI CRAFTS",
+      discipline: "FEEDBACK · PORTAL",
+      stack: "REACT · BASE UI · TOAST MANAGER",
+      statusMark: "CRAFT / 03",
+      summary:
+        "Imperative toast notification queue supporting default, info, success, warning, loading, and error states.",
+      highlights: [
+        "Backed by root ToastProvider and imperative toastManager.",
+        "Accessible status announcements without blocking interaction.",
+      ],
+      craftComponentKey: "toast",
+    },
+  ],
   faqs: [
     {
       question: "What kind of engineering work do you focus on?",
@@ -223,9 +355,13 @@ const userData: UserData = {
         "Use the Copy Email action in the Developer Dossier or Footer, or reach out directly via GitHub and X.",
     },
   ],
-  lastUpdated: {
-    date: "JUNE 11, 2025",
-    time: "23:12 PM IST",
+  footer: {
+    label: "DISPATCH & CONTACT",
+    heading: "LET'S BUILD SOMETHING DURABLE",
+    blurb:
+      "Direct engineering inquiries, collaborations, or product architecture reviews.",
+    colophon: "ANTON · INTER · MARTIAN MONO",
+    workRailLabel: "WORK RAIL",
   },
 };
 

@@ -1,93 +1,47 @@
 "use client";
 
-import type { SectionsConfig } from "@/types";
+import type { NavItem } from "@/lib/sections";
+import type { HomeSectionId } from "@/types";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface TopbarProps {
   brandName: string;
-  sections: SectionsConfig;
+  navItems: NavItem[];
+  /** Standalone page routes, so blog posts can light up the WRITING link. */
+  pageHrefs: string[];
 }
 
-interface NavItem {
-  label: string;
-  href: string;
-  sectionId?: keyof SectionsConfig;
-  stageOffsetRatio: number;
-}
+/**
+ * Where inside a pinned stage a nav jump should land (fraction of the stage's
+ * scroll span, desktop only). Tied to the scroll choreography, not content.
+ */
+const STAGE_LANDING_RATIO: Partial<Record<HomeSectionId, number>> = {
+  work: 0.04,
+  dossier: 0.3,
+  experience: 0.05,
+};
 
-const ALL_NAV_ITEMS: NavItem[] = [
-  { label: "WORK", href: "/#work", sectionId: "work", stageOffsetRatio: 0.04 },
-  {
-    label: "DOSSIER",
-    href: "/#dossier",
-    sectionId: "dossier",
-    stageOffsetRatio: 0.3,
-  },
-  {
-    label: "EXPERIENCE",
-    href: "/#experience",
-    sectionId: "experience",
-    stageOffsetRatio: 0.05,
-  },
-  {
-    label: "ARCHIVE",
-    href: "/#archive",
-    sectionId: "archive",
-    stageOffsetRatio: 0,
-  },
-  {
-    label: "WRITING",
-    href: "/#writing",
-    sectionId: "writing",
-    stageOffsetRatio: 0,
-  },
-  {
-    label: "GALLERY",
-    href: "/design",
-    sectionId: "gallery",
-    stageOffsetRatio: 0,
-  },
-  {
-    label: "ART",
-    href: "/art",
-    sectionId: "art",
-    stageOffsetRatio: 0,
-  },
-];
-
-export default function Topbar({ brandName, sections }: TopbarProps) {
+export default function Topbar({ brandName, navItems, pageHrefs }: TopbarProps) {
   const pathname = usePathname();
   const [activeSection, setActiveSection] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const navItems = useMemo(
-    () =>
-      ALL_NAV_ITEMS.filter(
-        (item) => !item.sectionId || sections[item.sectionId]
-      ),
-    [sections]
-  );
+  const progressRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToSectionId = useCallback(
     (id: string, behavior: ScrollBehavior = "smooth") => {
       const target = document.getElementById(id);
       if (!target) return;
 
-      const matched = ALL_NAV_ITEMS.find((item) => item.sectionId === id);
-      const stageOffsetRatio = matched?.stageOffsetRatio ?? 0;
+      const landingRatio = STAGE_LANDING_RATIO[id as HomeSectionId] ?? 0;
       const isDesktop = window.innerWidth >= 1024;
       const rect = target.getBoundingClientRect();
       const absoluteTop = window.scrollY + rect.top;
       const span = Math.max(0, target.offsetHeight - window.innerHeight);
-      const offset =
-        isDesktop && stageOffsetRatio > 0 ? span * stageOffsetRatio : -48;
+      const offset = isDesktop && landingRatio > 0 ? span * landingRatio : -48;
 
-      window.scrollTo({
-        top: Math.max(0, absoluteTop + offset),
-        behavior,
-      });
+      window.scrollTo({ top: Math.max(0, absoluteTop + offset), behavior });
     },
     []
   );
@@ -110,60 +64,54 @@ export default function Topbar({ brandName, sections }: TopbarProps) {
   useEffect(() => {
     if (pathname !== "/") return;
 
-    const sectionIds = navItems
-      .map((item) => item.sectionId)
-      .filter((id): id is keyof SectionsConfig => Boolean(id));
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
         }
       },
       { rootMargin: "-40% 0px -45% 0px", threshold: 0 }
     );
 
-    for (const id of sectionIds) {
-      const el = document.getElementById(id);
+    for (const item of navItems) {
+      const el = item.sectionId && document.getElementById(item.sectionId);
       if (el) observer.observe(el);
     }
 
     return () => observer.disconnect();
   }, [pathname, navItems]);
 
-  // Fallback --page-progress updater on non-home routes
+  // Page progress bar. Written straight to the bar's transform so a scroll
+  // frame touches one element, not the whole document's styles.
   useEffect(() => {
-    if (pathname === "/") return;
+    const bar = progressRef.current;
+    if (!bar) return;
 
     let rafId = 0;
-    const updateProgress = () => {
+    let last = -1;
+    const update = () => {
       rafId = 0;
       const maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
       const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      document.documentElement.style.setProperty(
-        "--page-progress",
-        progress.toFixed(4)
-      );
+      const rounded = Math.round(progress * 1000) / 1000;
+      if (rounded === last) return;
+      last = rounded;
+      bar.style.transform = `scaleX(${rounded})`;
+    };
+    const schedule = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
     };
 
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateProgress);
-      }
-    };
-
-    updateProgress();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", updateProgress, { passive: true });
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", updateProgress);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [pathname]);
@@ -187,17 +135,14 @@ export default function Topbar({ brandName, sections }: TopbarProps) {
     if (pathname === "/") {
       return Boolean(item.sectionId && activeSection === item.sectionId);
     }
-    if (item.href === "/design" || item.href === "/art") {
-      return pathname === item.href;
+    if (!item.sectionId) {
+      return pathname === item.href || pathname.startsWith(`${item.href}/`);
     }
-    if (
-      item.sectionId === "writing" &&
-      pathname !== "/" &&
-      pathname !== "/design" &&
-      pathname !== "/work" &&
-      pathname !== "/art"
-    ) {
-      return true;
+    // Any route that isn't a configured page is a blog post.
+    if (item.sectionId === "writing") {
+      return !pageHrefs.some(
+        (href) => pathname === href || pathname.startsWith(`${href}/`)
+      );
     }
     return false;
   };
@@ -285,9 +230,10 @@ export default function Topbar({ brandName, sections }: TopbarProps) {
       )}
 
       <div
+        ref={progressRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-[-1.5px] h-[2px] origin-left bg-[var(--red)]"
-        style={{ transform: "scaleX(var(--page-progress, 0))" }}
+        style={{ transform: "scaleX(0)" }}
       />
     </header>
   );

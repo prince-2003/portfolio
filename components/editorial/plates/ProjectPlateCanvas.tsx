@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import {
   drawRegistrationMarks,
   hashSlug,
+  inkAlpha,
   PALETTE,
-  setupHiDpiCanvas,
 } from "./canvasUtils";
+import { useCanvasPlate } from "./useCanvasPlate";
 
 interface ProjectPlateCanvasProps {
   slug: string;
@@ -26,22 +27,13 @@ export default function ProjectPlateCanvas({
 }: ProjectPlateCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+  const seed = hashSlug(slug);
+  const motif = seed % 6;
 
-    const seed = hashSlug(slug);
-    const motif = seed % 6;
-
-    const draw = () => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const ctx = setupHiDpiCanvas(canvas, rect.width, rect.height);
-      if (!ctx) return;
-
-      const w = rect.width;
-      const h = rect.height;
+  // Static plate: drawn once, then again only on resize or slug change.
+  useCanvasPlate(
+    canvasRef,
+    (ctx, w, h) => {
       const cx = w * 0.5;
       const cy = h * 0.5;
 
@@ -49,7 +41,7 @@ export default function ProjectPlateCanvas({
       ctx.fillRect(0, 0, w, h);
 
       // Subtle structural crosshairs
-      ctx.strokeStyle = "rgba(23, 23, 23, 0.1)";
+      ctx.strokeStyle = inkAlpha(0.1);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(cx, 16);
@@ -146,7 +138,7 @@ export default function ProjectPlateCanvas({
         const p2 = { x: w * 0.72, y: h - 42 };
         const p3 = { x: w - 28, y: 42 };
 
-        ctx.strokeStyle = "rgba(23, 23, 23, 0.35)";
+        ctx.strokeStyle = inkAlpha(0.35);
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
@@ -171,17 +163,12 @@ export default function ProjectPlateCanvas({
       drawRegistrationMarks(ctx, w, h, PALETTE.red, 10, 7);
 
       // Tiny plate code watermark in bottom-left
-      ctx.fillStyle = "rgba(23, 23, 23, 0.55)";
+      ctx.fillStyle = inkAlpha(0.55);
       ctx.font = "10px monospace";
       ctx.fillText(`PLT-${indexCode}`, 18, h - 18);
-    };
-
-    const resizeObserver = new ResizeObserver(draw);
-    resizeObserver.observe(canvas);
-    draw();
-
-    return () => resizeObserver.disconnect();
-  }, [slug, indexCode]);
+    },
+    { deps: [slug, indexCode] }
+  );
 
   return (
     <canvas

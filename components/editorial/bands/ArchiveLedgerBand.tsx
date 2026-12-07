@@ -1,25 +1,25 @@
 "use client";
 
-import type { ArchiveCategory, ArchiveLedgerItem } from "@/types";
-import { useState, type CSSProperties } from "react";
+import type {
+  ArchiveCategory,
+  ArchiveLedgerItem,
+  HomeSectionsConfig,
+} from "@/types";
+import { memo, useState, type CSSProperties } from "react";
 import SplitText from "../SplitText";
 
 interface ArchiveLedgerBandProps {
   items: ArchiveLedgerItem[];
   onInspect: (item: ArchiveLedgerItem) => void;
+  config: HomeSectionsConfig["archive"];
+  number: string;
 }
 
-const FILTERS: Array<"ALL" | ArchiveCategory> = [
-  "ALL",
-  "PRODUCT",
-  "SYSTEMS",
-  "DESIGN",
-  "UI CRAFTS",
-];
-
-export default function ArchiveLedgerBand({
+function ArchiveLedgerBand({
   items,
   onInspect,
+  config,
+  number,
 }: ArchiveLedgerBandProps) {
   const [activeFilter, setActiveFilter] = useState<"ALL" | ArchiveCategory>(
     "ALL"
@@ -40,10 +40,10 @@ export default function ArchiveLedgerBand({
         <div className="flex flex-col gap-6 border-b-[1.5px] border-[var(--ink)] pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="mono-furniture mb-1 text-[var(--red)]" data-rev="">
-              06 / RULED ARCHIVE & UI CRAFTS
+              {number} / {config.label}
             </p>
             <h2 className="font-display-anton text-4xl sm:text-6xl">
-              <SplitText text="INDEX LEDGER" />
+              <SplitText text={config.heading} />
             </h2>
           </div>
 
@@ -52,7 +52,7 @@ export default function ArchiveLedgerBand({
             aria-label="Filter archive entries"
             className="flex flex-wrap gap-2"
           >
-            {FILTERS.map((filter) => {
+            {config.filters.map((filter) => {
               const isSelected = activeFilter === filter;
               return (
                 <button
@@ -158,3 +158,5 @@ export default function ArchiveLedgerBand({
     </section>
   );
 }
+
+export default memo(ArchiveLedgerBand);

@@ -1,68 +1,50 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import {
   drawRegistrationMarks,
+  inkAlpha,
   PALETTE,
-  prefersReducedMotion,
-  setupHiDpiCanvas,
 } from "./canvasUtils";
+import { useCanvasPlate } from "./useCanvasPlate";
 
 interface DossierBlueprintCanvasProps {
   phase: number;
 }
 
+const GRID_STEP = 22;
+const GRID_STROKE = inkAlpha(0.08);
+const UNLIT_STROKE = inkAlpha(0.28);
+
 export default function DossierBlueprintCanvas({
   phase,
 }: DossierBlueprintCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const phaseRef = useRef(phase);
 
-  useEffect(() => {
-    phaseRef.current = phase;
-  }, [phase]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    let rafId = 0;
-    let isVisible = true;
-    const reduced = prefersReducedMotion();
-
-    const draw = (timeMs: number) => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const ctx = setupHiDpiCanvas(canvas, rect.width, rect.height);
-      if (!ctx) return;
-
-      const w = rect.width;
-      const h = rect.height;
+  useCanvasPlate(
+    canvasRef,
+    (ctx, w, h, timeMs) => {
       const t = timeMs * 0.0012;
-      const activePhase = phaseRef.current;
 
       ctx.fillStyle = PALETTE.paper;
       ctx.fillRect(0, 0, w, h);
 
       // Orthogonal calibration grid
-      const step = 22;
-      ctx.strokeStyle = "rgba(23, 23, 23, 0.08)";
+      ctx.strokeStyle = GRID_STROKE;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let x = step; x < w; x += step) {
+      for (let x = GRID_STEP; x < w; x += GRID_STEP) {
         ctx.moveTo(x, 0);
         ctx.lineTo(x, h);
       }
-      for (let y = step; y < h; y += step) {
+      for (let y = GRID_STEP; y < h; y += GRID_STEP) {
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
       }
       ctx.stroke();
 
       // Harmonic blueprint waves
-      const waves = 3;
-      for (let i = 0; i < waves; i++) {
+      for (let i = 0; i < 3; i++) {
         ctx.strokeStyle = i === 1 ? PALETTE.red : PALETTE.ink;
         ctx.lineWidth = i === 1 ? 1.5 : 1;
         ctx.beginPath();
@@ -71,7 +53,9 @@ export default function DossierBlueprintCanvas({
           const amp = h * (0.14 + i * 0.04);
           const y =
             h * 0.5 +
-            Math.sin(nx * (4 + i * 2) + t + i * 1.1) * amp * Math.sin(nx * Math.PI);
+            Math.sin(nx * (4 + i * 2) + t + i * 1.1) *
+              amp *
+              Math.sin(nx * Math.PI);
           if (x === 16) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -87,8 +71,8 @@ export default function DossierBlueprintCanvas({
       ];
 
       nodes.forEach((node, idx) => {
-        const lit = activePhase >= idx;
-        ctx.strokeStyle = lit ? PALETTE.red : "rgba(23, 23, 23, 0.28)";
+        const lit = phase >= idx;
+        ctx.strokeStyle = lit ? PALETTE.red : UNLIT_STROKE;
         ctx.lineWidth = lit ? 1.5 : 1;
         ctx.beginPath();
         ctx.moveTo(node.x - 7, node.y);
@@ -104,37 +88,10 @@ export default function DossierBlueprintCanvas({
       });
 
       drawRegistrationMarks(ctx, w, h, PALETTE.ink, 8, 6);
-    };
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-      },
-      { rootMargin: "80px 0px" }
-    );
-    observer.observe(canvas);
-
-    const resizeObserver = new ResizeObserver(() => {
-      if (reduced) draw(0);
-    });
-    resizeObserver.observe(canvas);
-
-    if (reduced) {
-      draw(0);
-    } else {
-      const loop = (now: number) => {
-        if (isVisible) draw(now);
-        rafId = window.requestAnimationFrame(loop);
-      };
-      rafId = window.requestAnimationFrame(loop);
-    }
-
-    return () => {
-      observer.disconnect();
-      resizeObserver.disconnect();
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
+    },
+    // Redraw on phase change so the still (reduced-motion) frame stays current.
+    { animate: true, deps: [phase] }
+  );
 
   return (
     <canvas

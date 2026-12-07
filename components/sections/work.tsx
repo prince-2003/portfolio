@@ -1,13 +1,9 @@
-import ImageModal from "../ui/image-modal";
+import type { GalleryImage } from "@/types";
 import { Card } from "../ui/card";
 import { Container } from "../ui/container";
+import ImageModal from "../ui/image-modal";
 
-export type WorkItem = {
-  src: string;
-  alt?: string;
-  title?: string;
-  description?: string;
-};
+export type WorkItem = GalleryImage;
 
 export function Work({
   title = "Design Work",
@@ -44,6 +40,9 @@ export function Work({
                   >
                     <ImageModal
                       src={project.src}
+                      width={project.width}
+                      height={project.height}
+                      priority={index === 0}
                       alt={project.alt ?? project.title ?? ""}
                       title={project.description}
                       className="my-0 max-w-none border-0 rounded-xs object-cover bg-background"

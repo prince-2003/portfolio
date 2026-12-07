@@ -1,45 +1,53 @@
 "use client";
 
-import { useId, useState, useEffect } from "react";
-import { createPortal } from "react-dom";
-import { motion, AnimatePresence, MotionConfig } from "motion/react";
-import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { X } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 interface ImageModalProps {
   src: string;
   alt: string;
   title?: string;
   className?: string;
+  /** Intrinsic size; lets the browser reserve space before the image loads. */
+  width?: number;
+  height?: number;
+  /** Load immediately instead of lazily (e.g. for the first visible image). */
+  priority?: boolean;
 }
+
+const subscribeNoop = () => () => {};
 
 export default function ImageModal({
   src,
   alt,
   title,
   className,
+  width,
+  height,
+  priority = false,
 }: ImageModalProps) {
   const [isOpen, setIsOpen] = useState(false);
+  // The portal target only exists in the browser. This is false on the
+  // server and during hydration, so both renders match.
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const id = useId();
 
-  const handleClose = () => setIsOpen(false);
-
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) handleClose();
-  };
-
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) handleClose();
+      if (e.key === "Escape") setIsOpen(false);
     };
-    if (isOpen) {
-      document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
+    const previousOverflow = document.body.style.overflow;
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
 
@@ -51,16 +59,20 @@ export default function ImageModal({
         src={src}
         alt={alt}
         title={title}
+        width={width}
+        height={height}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
         layoutId={id}
         className={cn(
-          "cursor-zoom-in block rounded-sm border my-6 w-full max-w-4xl mx-auto",
+          "cursor-zoom-in block h-auto rounded-sm border my-6 w-full max-w-4xl mx-auto",
           className
         )}
         onClick={() => setIsOpen(true)}
         whileTap={{ scale: 0.98, transition: { duration: 0.15 } }}
       />
 
-      {typeof window !== "undefined" &&
+      {mounted &&
         createPortal(
           <AnimatePresence>
             {isOpen && (
@@ -76,7 +88,9 @@ export default function ImageModal({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.15 }}
-                  onClick={handleBackdropClick}
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) setIsOpen(false);
+                  }}
                 />
                 <div className="relative z-10 flex items-center justify-center max-w-6xl max-h-full pointer-events-none">
                   <div className="pointer-events-auto relative">
@@ -91,7 +105,7 @@ export default function ImageModal({
                       }}
                       exit={{ opacity: 0, transition: { duration: 0.05 } }}
                       transition={{ duration: 0.1 }}
-                      onClick={handleClose}
+                      onClick={() => setIsOpen(false)}
                       aria-label="Close"
                     >
                       <X className="w-6 h-6" />
@@ -100,8 +114,11 @@ export default function ImageModal({
                       layoutId={id}
                       src={src}
                       alt={alt}
-                      className="bg-sidebar w-full max-h-[85vh] object-contain rounded-sm shadow-2xl cursor-zoom-out"
-                      onClick={handleClose}
+                      width={width}
+                      height={height}
+                      decoding="async"
+                      className="bg-sidebar w-full h-auto max-h-[85vh] object-contain rounded-sm shadow-2xl cursor-zoom-out"
+                      onClick={() => setIsOpen(false)}
                     />
                   </div>
                 </div>

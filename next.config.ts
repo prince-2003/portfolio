@@ -1,5 +1,9 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
+
+// Gives `next dev` access to Cloudflare bindings. No-op in production builds.
+initOpenNextCloudflareForDev();
 
 // The site only changes when it is rebuilt, so the build commit's date IS the
 // "last updated" time. Resolving it here avoids a runtime GitHub API call:
@@ -47,11 +51,6 @@ const nextConfig: NextConfig = {
   },
   // This is required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
-  /* config options here */
 };
 
 export default nextConfig;
-
-import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
-initOpenNextCloudflareForDev();
-

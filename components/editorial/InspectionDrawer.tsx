@@ -1,11 +1,29 @@
 "use client";
 
-import MenuExample from "@/components/crafts/menu-example";
-import TabsExample from "@/components/crafts/tabs-example";
-import ToastExample from "@/components/crafts/toast-example";
-import type { ArchiveLedgerItem } from "@/types";
-import { useEffect, useRef } from "react";
+import type { ArchiveLedgerItem, CraftComponentKey } from "@/types";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, type ComponentType } from "react";
 import ProjectPlateCanvas from "./plates/ProjectPlateCanvas";
+
+const craftLoading = () => (
+  <div className="mono-furniture flex h-96 items-center justify-center text-[var(--muted)] md:h-[500px]">
+    LOADING CRAFT…
+  </div>
+);
+
+// Each craft demo (and its Base UI primitives) is its own chunk, fetched only
+// when that craft is opened.
+const CRAFTS: Record<CraftComponentKey, ComponentType<{ title: string }>> = {
+  menu: dynamic(() => import("@/components/crafts/menu-example"), {
+    loading: craftLoading,
+  }),
+  tabs: dynamic(() => import("@/components/crafts/tabs-example"), {
+    loading: craftLoading,
+  }),
+  toast: dynamic(() => import("@/components/crafts/toast-example"), {
+    loading: craftLoading,
+  }),
+};
 
 interface InspectionDrawerProps {
   item: ArchiveLedgerItem | null;
@@ -34,6 +52,8 @@ export default function InspectionDrawer({
   }, [item, onClose]);
 
   if (!item) return null;
+
+  const Craft = item.craftComponentKey ? CRAFTS[item.craftComponentKey] : null;
 
   return (
     <div
@@ -79,15 +99,7 @@ export default function InspectionDrawer({
               <div className="mono-furniture mb-3 border-b border-[var(--hairline)] pb-2 text-[var(--red)]">
                 LIVE INTERACTIVE CRAFT // {item.craftComponentKey.toUpperCase()}
               </div>
-              {item.craftComponentKey === "menu" && (
-                <MenuExample title={item.title} />
-              )}
-              {item.craftComponentKey === "tabs" && (
-                <TabsExample title={item.title} />
-              )}
-              {item.craftComponentKey === "toast" && (
-                <ToastExample title={item.title} />
-              )}
+              {Craft && <Craft title={item.title} />}
             </div>
           ) : (
             <div className="aspect-[3/2] w-full border-[1.5px] border-[var(--ink)]">

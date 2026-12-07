@@ -9,7 +9,8 @@ const anton = Anton({
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  // Only the weights the UI uses (normal, medium, semibold).
+  weight: ["400", "500", "600"],
   variable: "--font-inter",
   display: "swap",
 });

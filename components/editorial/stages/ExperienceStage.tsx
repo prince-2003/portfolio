@@ -1,8 +1,8 @@
 "use client";
 
-import type { Experience } from "@/types";
+import type { Experience, HomeSectionsConfig } from "@/types";
 import Link from "next/link";
-import type { CSSProperties, RefObject } from "react";
+import { memo, type CSSProperties, type RefObject } from "react";
 import ContourBandCanvas from "../plates/ContourBandCanvas";
 import SplitText from "../SplitText";
 
@@ -10,15 +10,19 @@ interface ExperienceStageProps {
   stageRef: RefObject<HTMLElement | null>;
   experience: Experience[];
   activeChapter: number;
+  config: HomeSectionsConfig["experience"];
+  number: string;
 }
 
-export default function ExperienceStage({
+function ExperienceStage({
   stageRef,
   experience,
   activeChapter,
+  config,
+  number,
 }: ExperienceStageProps) {
   const count = Math.max(1, experience.length);
-  const stageHeight = `${140 + count * 55}svh`;
+  const stageHeight = `${config.scrollSvhBase + count * config.scrollSvhPerEntry}svh`;
 
   return (
     <section
@@ -35,10 +39,10 @@ export default function ExperienceStage({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="mono-furniture mb-1 text-[var(--red)]" data-rev="">
-                05 / EXPERIENCE TOPOGRAPHY
+                {number} / {config.label}
               </p>
               <h2 className="font-display-anton text-4xl sm:text-5xl">
-                <SplitText text="FIELD CHRONOLOGY" />
+                <SplitText text={config.heading} />
               </h2>
             </div>
             <span className="mono-furniture text-[var(--muted)]">
@@ -125,3 +129,5 @@ export default function ExperienceStage({
     </section>
   );
 }
+
+export default memo(ExperienceStage);

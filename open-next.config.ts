@@ -1,8 +1,11 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
-// KV over R2 here: the only revalidating data is the hourly GitHub "last
-// updated" fetch, which is far under the free plan's 1,000 KV writes/day.
+// Every page is prerendered at build time and nothing revalidates, so the
+// prerendered output is served straight from Workers static assets: no KV
+// reads per request and no KV write quota to worry about. If you ever add ISR
+// (`revalidate`), switch back to kv-incremental-cache and re-add the
+// NEXT_INC_CACHE_KV binding in wrangler.jsonc.
 export default defineCloudflareConfig({
-  incrementalCache: kvIncrementalCache,
+  incrementalCache: staticAssetsIncrementalCache,
 });

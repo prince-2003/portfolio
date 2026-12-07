@@ -8,14 +8,10 @@ import {
 } from "motion/react";
 import React, { useEffect, useMemo, useState } from "react";
 
-import { reverseArray } from "@/lib/utils";
+import { artPlates } from "@/config/galleries";
+import type { ArtPlate } from "@/types";
 
-interface PhotographyAsset {
-  url: string;
-  title?: string;
-}
-
-interface GridSlot extends PhotographyAsset {
+interface GridSlot extends ArtPlate {
   id: string;
   col: number;
   index: number;
@@ -37,22 +33,6 @@ const CELL_HEIGHT = 475;
 const GAP = 30;
 const INITIAL_PADDING = 100;
 
-const MY_PHOTOGRAPHY: PhotographyAsset[] = reverseArray([
-  { url: "/pfp.png", title: "Portrait Study" },
-  { url: "/apple-icon.png", title: "Emblem Mark" },
-  { url: "/projects/anubhav.webp", title: "Anubhav Archive" },
-  { url: "/projects/meet-bot.webp", title: "Meet-Bot Relay" },
-  { url: "/projects/pixa.webp", title: "Pixa/UI Plate" },
-  { url: "/projects/stashr.webp", title: "Stashr Index" },
-  { url: "/work/bounce-daily.png", title: "Bounce Daily" },
-  { url: "/work/breethr.png", title: "Breethr" },
-  { url: "/work/cauldron.png", title: "Cauldron" },
-  { url: "/work/kalyxa.png", title: "Kalyxa" },
-  { url: "/work/karigar.png", title: "Karigar" },
-  { url: "/work/litmus.png", title: "Litmus" },
-  { url: "/work/opensight.png", title: "Opensight" },
-  { url: "/work/pin-it.png", title: "Pin-It" },
-]);
 
 export default function InfiniteGrid() {
   const mapX = useMotionValue(INITIAL_PADDING);
@@ -88,11 +68,11 @@ export default function InfiniteGrid() {
 
     const slots: GridSlot[] = Array.from({ length: finalCols * finalRows }).map(
       (_, i) => {
-        const assetIndex = i % MY_PHOTOGRAPHY.length;
+        const assetIndex = i % artPlates.length;
         return {
           id: `slot-${i}`,
-          ...MY_PHOTOGRAPHY[assetIndex],
-          index: MY_PHOTOGRAPHY.length - assetIndex,
+          ...artPlates[assetIndex],
+          index: artPlates.length - assetIndex,
           col: i % finalCols,
           row: Math.floor(i / finalCols),
         };
@@ -209,11 +189,17 @@ function GridItem({
       style={{ x, y, opacity, width: CELL_WIDTH, height: CELL_HEIGHT }}
     >
       <div className="relative flex-1 overflow-hidden border-b-[1.5px] border-[var(--ink)] bg-[var(--cream)]">
+        {/* Plain <img>: plates are pre-sized 760×950 WebP thumbnails. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={data.url}
           className="h-full w-full object-cover pointer-events-none transition-transform duration-700 group-hover:scale-105"
           alt={data.title || "Editorial archive frame"}
+          width={760}
+          height={950}
           loading="lazy"
+          decoding="async"
+          draggable={false}
         />
       </div>
       <div className="flex items-center justify-between bg-[var(--paper)] px-3 py-2">

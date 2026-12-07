@@ -1,45 +1,51 @@
-"use client";
-
 import GitHubGraph from "@/components/ui/github-graph";
-import { siteConfig } from "@/config/site";
-import userData from "@/config/userData";
+import type { FooterRoute } from "@/lib/sections";
 import { formatDate, formatTime } from "@/lib/repo-utils";
+import type { FooterConfig } from "@/types";
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import CopyEmailButton from "../CopyEmailButton";
 import SplitText from "../SplitText";
+import MotionAtomCount from "./MotionAtomCount";
 
-export default function EditorialFooter() {
-  const [copied, setCopied] = useState(false);
-  const [atomCount, setAtomCount] = useState<number | null>(null);
+interface EditorialFooterProps {
+  sectionNumber: string;
+  copy: FooterConfig;
+  availability: string;
+  name: string;
+  email: string;
+  githubUser: string;
+  channels: { github: string; twitter: string; linkedin?: string };
+  routes: FooterRoute[];
+}
 
-  const email = userData.personalInfo.email;
-  const githubUrl = userData.personalInfo.github;
-  const twitterUrl = userData.personalInfo.twitter;
-  const linkedinHandle = siteConfig.author.linkedin;
-  const linkedinUrl =
-    userData.personalInfo.linkedin ||
-    (linkedinHandle ? `https://www.linkedin.com/in/${linkedinHandle}` : "");
+const linkClass =
+  "mono-furniture text-[var(--cream)] hover:text-[var(--red)] transition-colors";
 
-  useEffect(() => {
-    const id = window.requestAnimationFrame(() => {
-      setAtomCount(document.querySelectorAll(".w, [data-rev]").length);
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, []);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
-    }
-  };
-
+// Server component: only the copy button, the atom counter and the GitHub
+// graph ship JavaScript.
+export default function EditorialFooter({
+  sectionNumber,
+  copy,
+  availability,
+  name,
+  email,
+  githubUser,
+  channels,
+  routes,
+}: EditorialFooterProps) {
   const iso = process.env.NEXT_PUBLIC_LAST_UPDATED;
   const updatedAt = iso ? new Date(iso) : null;
   const validDate = updatedAt && !Number.isNaN(updatedAt.getTime());
+  const year = (validDate ? updatedAt : new Date()).getFullYear();
+
+  const channelLinks = [
+    { label: "GITHUB ↗", href: channels.github },
+    { label: "X / TWITTER ↗", href: channels.twitter },
+    ...(channels.linkedin
+      ? [{ label: "LINKEDIN ↗", href: channels.linkedin }]
+      : []),
+  ];
 
   return (
     <footer className="border-t-[1.5px] border-[var(--ink)] bg-[var(--loam)] px-4 py-16 text-[var(--cream)] sm:px-6 sm:py-20">
@@ -48,14 +54,13 @@ export default function EditorialFooter() {
         <div className="flex flex-col gap-6 border-b border-[var(--hairline-dark)] pb-12 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-3">
             <p className="mono-furniture text-[var(--red)]" data-rev="">
-              08 / DISPATCH & CONTACT
+              {sectionNumber} / {copy.label}
             </p>
             <h2 className="font-display-anton text-5xl sm:text-7xl text-[var(--cream)]">
-              <SplitText text="LET'S BUILD SOMETHING DURABLE" />
+              <SplitText text={copy.heading} />
             </h2>
             <p className="max-w-[54ch] text-sm sm:text-base text-[var(--muted-dark)]">
-              {userData.dossier.windowRowValue}. Direct engineering inquiries,
-              collaborations, or product architecture reviews.
+              {availability}. {copy.blurb}
             </p>
           </div>
 
@@ -64,14 +69,12 @@ export default function EditorialFooter() {
             style={{ "--d": "80ms" } as CSSProperties}
             className="flex flex-wrap items-center gap-3"
           >
-            <button
-              type="button"
-              onClick={handleCopy}
-              aria-live="polite"
+            <CopyEmailButton
+              email={email}
+              label={`COPY EMAIL // ${email}`}
+              copiedLabel="EMAIL COPIED ✓"
               className="mono-furniture w-full sm:w-auto cursor-pointer border-[1.5px] border-[var(--cream)] bg-transparent px-4 py-3 text-left sm:text-center text-[var(--cream)] break-all hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
-            >
-              {copied ? "EMAIL COPIED ✓" : `COPY EMAIL // ${email}`}
-            </button>
+            />
           </div>
         </div>
 
@@ -81,105 +84,59 @@ export default function EditorialFooter() {
             <div className="space-y-2.5">
               <p className="mono-furniture text-[var(--muted-dark)]">CHANNELS</p>
               <ul className="space-y-2">
-                <li data-rev="" style={{ "--d": "40ms" } as CSSProperties}>
-                  <a
-                    href={githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mono-furniture text-[var(--cream)] hover:text-[var(--red)] transition-colors"
+                {channelLinks.map((link, idx) => (
+                  <li
+                    key={link.href}
+                    data-rev=""
+                    style={{ "--d": `${(idx + 1) * 40}ms` } as CSSProperties}
                   >
-                    GITHUB ↗
-                  </a>
-                </li>
-                <li data-rev="" style={{ "--d": "80ms" } as CSSProperties}>
-                  <a
-                    href={twitterUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mono-furniture text-[var(--cream)] hover:text-[var(--red)] transition-colors"
-                  >
-                    X / TWITTER ↗
-                  </a>
-                </li>
-                {linkedinUrl && (
-                  <li data-rev="" style={{ "--d": "120ms" } as CSSProperties}>
                     <a
-                      href={linkedinUrl}
+                      href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mono-furniture text-[var(--cream)] hover:text-[var(--red)] transition-colors"
+                      className={linkClass}
                     >
-                      LINKEDIN ↗
+                      {link.label}
                     </a>
                   </li>
-                )}
+                ))}
               </ul>
             </div>
 
-            <div className="space-y-2.5">
-              <p className="mono-furniture text-[var(--muted-dark)]">ROUTES</p>
-              <ul className="space-y-2">
-                {userData.sections.work && (
-                  <li data-rev="" style={{ "--d": "40ms" } as CSSProperties}>
-                    <Link
-                      href="/#work"
-                      className="mono-furniture text-[var(--cream)] hover:text-[var(--red)] transition-colors"
+            {routes.length > 0 && (
+              <div className="space-y-2.5">
+                <p className="mono-furniture text-[var(--muted-dark)]">ROUTES</p>
+                <ul className="space-y-2">
+                  {routes.map((route, idx) => (
+                    <li
+                      key={route.href}
+                      data-rev=""
+                      style={{ "--d": `${(idx + 1) * 30}ms` } as CSSProperties}
                     >
-                      WORK RAIL
-                    </Link>
-                  </li>
-                )}
-                {userData.sections.experience && (
-                  <li data-rev="" style={{ "--d": "60ms" } as CSSProperties}>
-                    <Link
-                      href="/work"
-                      className="mono-furniture text-[var(--cream)] hover:text-[var(--red)] transition-colors"
-                    >
-                      PROOF OF WORK
-                    </Link>
-                  </li>
-                )}
-                {userData.sections.gallery && (
-                  <li data-rev="" style={{ "--d": "80ms" } as CSSProperties}>
-                    <Link
-                      href="/design"
-                      className="mono-furniture text-[var(--cream)] hover:text-[var(--red)] transition-colors"
-                    >
-                      DESIGN GALLERY
-                    </Link>
-                  </li>
-                )}
-                {userData.sections.art && (
-                  <li data-rev="" style={{ "--d": "120ms" } as CSSProperties}>
-                    <Link
-                      href="/art"
-                      className="mono-furniture text-[var(--cream)] hover:text-[var(--red)] transition-colors"
-                    >
-                      ART ARCHIVE
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </div>
+                      <Link href={route.href} className={linkClass}>
+                        {route.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
-          <GitHubGraph />
+          <GitHubGraph username={githubUser} />
         </div>
 
         {/* Bottom Colophon */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline-dark)] pt-6">
-          <span
-            data-rev=""
-            className="mono-furniture text-[var(--muted-dark)]"
-          >
-            © {new Date().getFullYear()} {userData.personalInfo.name}
+          <span data-rev="" className="mono-furniture text-[var(--muted-dark)]">
+            © {year} {name}
           </span>
           <span
             data-rev=""
             style={{ "--d": "50ms" } as CSSProperties}
             className="mono-furniture text-[var(--muted-dark)]"
           >
-            ANTON · INTER · MARTIAN MONO
+            {copy.colophon}
           </span>
           {validDate && (
             <span
@@ -195,7 +152,7 @@ export default function EditorialFooter() {
             style={{ "--d": "150ms" } as CSSProperties}
             className="mono-furniture text-[var(--red)]"
           >
-            {atomCount !== null ? `${atomCount} MOTION ATOMS` : "WARM-PRINT"}
+            <MotionAtomCount fallback="WARM-PRINT" />
           </span>
         </div>
       </div>

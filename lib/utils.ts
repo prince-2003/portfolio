@@ -1,27 +1,22 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-import { techStack } from "@/config/techStack"
-import type { TechStack } from "@/types"
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
-// Helper function to get tech info by name (case-insensitive, handles variations)
-export const getTechInfo = (tagName: string): TechStack | undefined => {
-  const normalized = tagName.toLowerCase().replace(/\s+/g, "");
-  return techStack.find(tech => 
-    tech.name.toLowerCase().replace(/\s+/g, "") === normalized ||
-    tech.name.toLowerCase().replace(/\.js$/, "").replace(/\s+/g, "") === normalized
-  );
-};
+let clickAudio: HTMLAudioElement | null = null;
 
-export function reverseArray<T>(arr: T[]): T[] {
-  return [...arr].reverse();
-}
-
+/** Plays the UI click. One shared, preloaded element instead of one per click. */
 export function playClickSound() {
-  const audio = new Audio("/sfx/click.wav");
-  audio.volume = 0.5;
-  audio.play().catch((e) => console.error("Audio play failed", e));
+  if (typeof window === "undefined") return;
+  if (!clickAudio) {
+    clickAudio = new Audio("/sfx/click.wav");
+    clickAudio.preload = "auto";
+    clickAudio.volume = 0.5;
+  }
+  clickAudio.currentTime = 0;
+  clickAudio.play().catch(() => {
+    // Autoplay can be blocked; a missing click sound isn't worth reporting.
+  });
 }

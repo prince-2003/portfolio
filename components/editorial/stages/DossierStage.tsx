@@ -1,7 +1,8 @@
 "use client";
 
-import type { DossierConfig } from "@/types";
-import { useState, type RefObject } from "react";
+import type { DossierConfig, HomeSectionsConfig } from "@/types";
+import { memo, type RefObject } from "react";
+import CopyEmailButton from "../CopyEmailButton";
 import DossierBlueprintCanvas from "../plates/DossierBlueprintCanvas";
 import SplitText from "../SplitText";
 
@@ -9,40 +10,28 @@ interface DossierStageProps {
   stageRef: RefObject<HTMLElement | null>;
   dossier: DossierConfig;
   phase: number;
+  config: HomeSectionsConfig["dossier"];
+  number: string;
 }
 
-const PHASE_CUES = [
-  { label: "01 // INDEX CORE STACK", targetP4: 0.05 },
-  { label: "02 // VERIFY PRODUCTION PROOF", targetP4: 0.3 },
-  { label: "03 // STAMP AVAILABILITY WINDOW", targetP4: 0.56 },
-  { label: "04 // OPEN PERFORATION STUB", targetP4: 0.84 },
-];
+/**
+ * Scroll progress each phase cue jumps to, one per phase. Each lands just
+ * inside its phase (see DOSSIER_PHASE_STARTS in ScrollChoreographer).
+ */
+const PHASE_CUE_TARGETS = [0.05, 0.3, 0.56, 0.84] as const;
 
-function getStatusLabel(phase: number): string {
-  if (phase >= 3) return "PERFORATION OPEN // READY";
-  if (phase === 2) return "STAMPING WINDOW // 03";
-  if (phase === 1) return "BENCHMARK CONFIRMED // 02";
-  return "LOADING DOSSIER // 01";
-}
+const stubButtonClass =
+  "mono-furniture border-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-3 py-1.5 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors";
 
-export default function DossierStage({
+function DossierStage({
   stageRef,
   dossier,
   phase,
+  config,
+  number,
 }: DossierStageProps) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(dossier.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
-    }
-  };
-
   const stubOpen = phase >= 3;
+  const statusIndex = Math.min(3, Math.max(0, phase));
 
   const jumpToPhase = (targetP4: number) => {
     const stage = stageRef.current;
@@ -56,23 +45,34 @@ export default function DossierStage({
     });
   };
 
+  const rows = [
+    { label: "STACK", value: dossier.stackRowValue, pending: "———", from: 0 },
+    {
+      label: "VERIFIED",
+      value: dossier.verifiedRowValue,
+      pending: "PENDING",
+      from: 1,
+    },
+    { label: "WINDOW", value: dossier.windowRowValue, pending: "———", from: 2 },
+  ];
+
   return (
     <section
       id="dossier"
       ref={stageRef}
       aria-label="Developer Dossier"
       className="stage-pinned stage-tablet-flow border-t-[1.5px] border-[var(--ink)] bg-[var(--loam)] text-[var(--cream)]"
-      style={{ height: "420svh" }}
+      style={{ height: `${config.scrollSvh}svh` }}
     >
       <div className="stage__sticky flex items-center px-4 py-16 sm:px-6 lg:py-12">
         <div className="mx-auto grid w-full max-w-[1440px] items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
           {/* Left Column */}
           <div className="artifact-copy relative z-10 min-w-0 space-y-4 max-lg:!transform-none sm:space-y-5">
             <p className="mono-furniture text-[var(--red)]" data-rev="">
-              04 / DEVELOPER DOSSIER
+              {number} / {config.label}
             </p>
             <h2 className="font-display-anton text-4xl sm:text-6xl text-[var(--cream)]">
-              <SplitText text="LIVE SPEC SHEET" />
+              <SplitText text={config.heading} />
             </h2>
             <p className="max-w-[52ch] text-sm sm:text-base leading-relaxed text-[var(--muted-dark)]">
               <SplitText text={dossier.bioLede} delayStepMs={22} />
@@ -81,35 +81,35 @@ export default function DossierStage({
             <div className="space-y-2 border-t border-[var(--hairline-dark)] pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="mono-furniture min-w-0 text-[var(--cream)]">
-                  {getStatusLabel(phase)}
+                  {dossier.phaseStatus[statusIndex]}
                 </span>
                 <span className="mono-furniture shrink-0 text-[var(--red)]">
-                  PHASE {Math.max(0, phase + 1)} / 4
+                  PHASE {statusIndex + 1} / 4
                 </span>
               </div>
               <div className="relative h-[2px] w-full bg-[var(--hairline-dark)]">
                 <div
-                  className="h-full bg-[var(--red)]"
-                  style={{ width: "var(--packet-meter, 0%)" }}
+                  className="absolute inset-0 origin-left bg-[var(--red)]"
+                  style={{ transform: "scaleX(var(--packet-meter, 0))" }}
                 />
               </div>
             </div>
 
             <ul className="hidden space-y-2 sm:block">
-              {PHASE_CUES.map((cue, idx) => {
+              {dossier.phaseCues.map((label, idx) => {
                 const active = phase >= idx;
                 return (
-                  <li key={cue.label}>
+                  <li key={label}>
                     <button
                       type="button"
-                      onClick={() => jumpToPhase(cue.targetP4)}
+                      onClick={() => jumpToPhase(PHASE_CUE_TARGETS[idx])}
                       className={`mono-furniture w-full cursor-pointer border-l-2 pl-3 text-left transition-opacity duration-200 ${
                         active
                           ? "border-[var(--red)] text-[var(--cream)] opacity-100"
                           : "border-[var(--hairline-dark)] text-[var(--muted-dark)] opacity-55 hover:opacity-90"
                       }`}
                     >
-                      {cue.label}
+                      {label}
                     </button>
                   </li>
                 );
@@ -141,55 +141,36 @@ export default function DossierStage({
 
               {/* Three Mono Foot Rows */}
               <div className="divide-y divide-[var(--hairline)] border-b-2 border-dashed border-[var(--ink)] text-xs">
-                <div
-                  data-rev=""
-                  className="flex items-center justify-between gap-3 px-4 py-2"
-                >
-                  <span className="mono-furniture shrink-0 text-[var(--muted)]">
-                    STACK
-                  </span>
-                  <span
-                    className={`mono-furniture min-w-0 truncate text-right ${
-                      phase >= 0 ? "text-[var(--red)]" : "text-[var(--muted)]"
-                    }`}
-                  >
-                    {phase >= 0 ? dossier.stackRowValue : "———"}
-                  </span>
-                </div>
-                <div
-                  data-rev=""
-                  className="flex items-center justify-between gap-3 px-4 py-2"
-                >
-                  <span className="mono-furniture shrink-0 text-[var(--muted)]">
-                    VERIFIED
-                  </span>
-                  <span
-                    className={`mono-furniture min-w-0 truncate text-right ${
-                      phase >= 1 ? "text-[var(--red)]" : "text-[var(--muted)]"
-                    }`}
-                  >
-                    {phase >= 1 ? dossier.verifiedRowValue : "PENDING"}
-                  </span>
-                </div>
-                <div
-                  data-rev=""
-                  className="flex items-center justify-between gap-3 px-4 py-2"
-                >
-                  <span className="mono-furniture shrink-0 text-[var(--muted)]">
-                    WINDOW
-                  </span>
-                  <span
-                    className={`mono-furniture min-w-0 truncate text-right ${
-                      phase >= 2 ? "text-[var(--red)]" : "text-[var(--muted)]"
-                    }`}
-                  >
-                    {phase >= 2 ? dossier.windowRowValue : "———"}
-                  </span>
-                </div>
+                {rows.map((row) => {
+                  const revealed = phase >= row.from;
+                  return (
+                    <div
+                      key={row.label}
+                      data-rev=""
+                      className="flex items-center justify-between gap-3 px-4 py-2"
+                    >
+                      <span className="mono-furniture shrink-0 text-[var(--muted)]">
+                        {row.label}
+                      </span>
+                      <span
+                        className={`mono-furniture min-w-0 truncate text-right ${
+                          revealed ? "text-[var(--red)]" : "text-[var(--muted)]"
+                        }`}
+                      >
+                        {revealed ? row.value : row.pending}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Perforation Gap + Gated Tear-Off Stub */}
-              <div className="packet-perf-gap bg-[var(--loam)]/10" />
+              {/* Perforation Gap + Gated Tear-Off Stub. The gap opens once
+                  per phase change (a CSS transition), not on every scroll frame. */}
+              <div
+                className={`packet-perf-gap bg-[var(--loam)]/10 ${
+                  stubOpen ? "is-open" : ""
+                }`}
+              />
               <div
                 aria-hidden={!stubOpen}
                 className={`flex items-center justify-between gap-2 bg-[var(--cream)] px-4 py-3 transition-opacity duration-200 ${
@@ -204,7 +185,7 @@ export default function DossierStage({
                     target="_blank"
                     rel="noopener noreferrer"
                     tabIndex={stubOpen ? 0 : -1}
-                    className="mono-furniture border-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-3 py-1.5 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
+                    className={stubButtonClass}
                   >
                     RESUME.PDF ↗
                   </a>
@@ -214,15 +195,13 @@ export default function DossierStage({
                   </span>
                 )}
 
-                <button
-                  type="button"
+                <CopyEmailButton
+                  email={dossier.email}
+                  label="COPY EMAIL"
+                  copiedLabel="COPIED ✓"
                   tabIndex={stubOpen ? 0 : -1}
-                  onClick={handleCopyEmail}
-                  aria-live="polite"
-                  className="mono-furniture cursor-pointer border-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-3 py-1.5 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
-                >
-                  {copied ? "COPIED ✓" : "COPY EMAIL"}
-                </button>
+                  className={`${stubButtonClass} cursor-pointer`}
+                />
               </div>
             </article>
           </div>
@@ -231,3 +210,5 @@ export default function DossierStage({
     </section>
   );
 }
+
+export default memo(DossierStage);

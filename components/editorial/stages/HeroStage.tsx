@@ -1,7 +1,13 @@
 "use client";
 
 import type { HeroConfig } from "@/types";
-import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import {
+  memo,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import TilledSoilCanvas from "../plates/TilledSoilCanvas";
 import SplitText from "../SplitText";
 
@@ -9,12 +15,14 @@ interface HeroStageProps {
   stageRef: RefObject<HTMLElement | null>;
   hero: HeroConfig;
   discipline: string;
+  scrollSvh: number;
 }
 
-export default function HeroStage({
+function HeroStage({
   stageRef,
   hero,
   discipline,
+  scrollSvh,
 }: HeroStageProps) {
   const topLineRef = useRef<HTMLParagraphElement | null>(null);
   const brandLineRef = useRef<HTMLHeadingElement | null>(null);
@@ -32,10 +40,23 @@ export default function HeroStage({
       }
     };
 
+    // Coalesce resize bursts into one measurement per frame.
+    let rafId = 0;
+    const scheduleFit = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        fitLines();
+      });
+    };
+
     fitLines();
-    document.fonts?.ready.then(fitLines).catch(() => {});
-    window.addEventListener("resize", fitLines);
-    return () => window.removeEventListener("resize", fitLines);
+    document.fonts?.ready.then(scheduleFit).catch(() => {});
+    window.addEventListener("resize", scheduleFit, { passive: true });
+    return () => {
+      window.removeEventListener("resize", scheduleFit);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [hero.roleLine, hero.brandLine]);
 
   return (
@@ -43,7 +64,7 @@ export default function HeroStage({
       ref={stageRef}
       aria-label="Poster Hero"
       className="stage-pinned stage-mobile-flow bg-[var(--loam)] text-[var(--cream)]"
-      style={{ height: "280svh" }}
+      style={{ height: `${scrollSvh}svh` }}
     >
       <div className="stage__sticky flex min-h-[100svh] flex-col justify-between pt-12">
         <TilledSoilCanvas />
@@ -122,3 +143,5 @@ export default function HeroStage({
     </section>
   );
 }
+
+export default memo(HeroStage);

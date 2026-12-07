@@ -4,25 +4,21 @@
 @plugin "@tailwindcss/typography";
 
 :root {
-  /* Warm-Print Editorial Palette */
-  --cream: #e7e2d8;
-  --ink: #171717;
-  --red: #ef493c;
-  --deep-red: #b92725;
-  --paper: #fffdf8;
-  --loam: #241a12;
-  --hairline: rgba(23, 23, 23, 0.16);
-  --hairline-soft: rgba(23, 23, 23, 0.08);
-  --hairline-dark: rgba(231, 226, 216, 0.18);
-  --muted: rgba(23, 23, 23, 0.56);
-  --muted-dark: rgba(231, 226, 216, 0.62);
+  /* Warm-Print Editorial Palette.
+     --cream, --ink, --red, --deep-red, --paper and --loam are set on <html>
+     from config/theme.ts. Everything below is derived from them. */
+  --hairline: color-mix(in srgb, var(--ink) 16%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--ink) 8%, transparent);
+  --hairline-dark: color-mix(in srgb, var(--cream) 18%, transparent);
+  --muted: color-mix(in srgb, var(--ink) 56%, transparent);
+  --muted-dark: color-mix(in srgb, var(--cream) 62%, transparent);
 
   /* Motion Easing */
   --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-stage: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Scroll Choreography Defaults (:root written by ScrollChoreographer / Topbar) */
-  --page-progress: 0;
+  /* Scroll choreography defaults. ScrollChoreographer overrides these on
+     each stage's own <section>, so scroll frames never restyle the page. */
   --hero-type-y: 0px;
   --hero-type-scale: 1;
   --hero-type-alpha: 1;
@@ -34,42 +30,41 @@
   --packet-alpha: 0.18;
   --packet-enter: 38px;
   --packet-scale: 0.78;
-  --packet-cut: 0;
-  --packet-meter: 0%;
+  --packet-meter: 0;
   --packet-copy-x: 0px;
   --season-y: -4%;
   --season-scale: 1.1;
 
   /* Remapped shadcn / Base UI Semantic Tokens */
-  --black: #171717;
-  --white: #fffdf8;
-  --site-background: #e7e2d8;
-  --surface: #fffdf8;
-  --background: #e7e2d8;
-  --foreground: #171717;
-  --card: #fffdf8;
-  --card-foreground: #171717;
-  --popover: #fffdf8;
-  --popover-foreground: #171717;
-  --primary: #171717;
-  --primary-foreground: #fffdf8;
-  --secondary: #e7e2d8;
-  --secondary-foreground: #171717;
-  --muted-foreground: rgba(23, 23, 23, 0.56);
-  --accent: rgba(23, 23, 23, 0.08);
-  --accent-foreground: #171717;
-  --destructive: #ef493c;
-  --destructive-foreground: #fffdf8;
-  --border: rgba(23, 23, 23, 0.16);
-  --cd-edge: rgba(23, 23, 23, 0.16);
-  --input: rgba(23, 23, 23, 0.24);
-  --ring: #ef493c;
+  --black: var(--ink);
+  --white: var(--paper);
+  --site-background: var(--cream);
+  --surface: var(--paper);
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--cream);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --accent: var(--hairline-soft);
+  --accent-foreground: var(--ink);
+  --destructive: var(--red);
+  --destructive-foreground: var(--paper);
+  --border: var(--hairline);
+  --cd-edge: var(--hairline);
+  --input: color-mix(in srgb, var(--ink) 24%, transparent);
+  --ring: var(--red);
   --radius: 0px;
-  --toast-error: #b92725;
-  --toast-info: #171717;
-  --toast-success: #171717;
-  --toast-warning: #ef493c;
-  --toast-muted: rgba(23, 23, 23, 0.56);
+  --toast-error: var(--deep-red);
+  --toast-info: var(--ink);
+  --toast-success: var(--ink);
+  --toast-warning: var(--red);
+  --toast-muted: var(--muted);
 }
 
 @theme inline {
@@ -242,7 +237,7 @@
   }
 
   .manifesto-base {
-    color: rgba(23, 23, 23, 0.34);
+    color: color-mix(in srgb, var(--ink) 34%, transparent);
   }
 
   .manifesto-fill {
@@ -275,9 +270,15 @@
     will-change: transform, opacity;
   }
 
+  /* Opens once when the dossier reaches its last phase (class toggle),
+     rather than resizing the packet on every scroll frame. */
   .packet-perf-gap {
-    height: calc(var(--packet-cut) * 14px);
-    transition: height 120ms linear;
+    height: 0;
+    transition: height 240ms var(--ease-reveal);
+  }
+
+  .packet-perf-gap.is-open {
+    height: 14px;
   }
 
   /* Stage 5: Experience Topography */
