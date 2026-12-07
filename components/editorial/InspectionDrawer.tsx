@@ -4,6 +4,7 @@ import type { ArchiveLedgerItem, CraftComponentKey } from "@/types";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, type ComponentType } from "react";
 import ProjectPlateCanvas from "./plates/ProjectPlateCanvas";
+import ProjectDiagram from "./ProjectDiagram";
 
 const craftLoading = () => (
   <div className="mono-furniture flex h-96 items-center justify-center text-[var(--muted)] md:h-[500px]">
@@ -66,8 +67,8 @@ export default function InspectionDrawer({
       }}
     >
       <aside className="flex h-full w-full max-w-[560px] flex-col overflow-y-auto border-l-[1.5px] border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)]">
-        <div className="flex items-center justify-between border-b-[1.5px] border-[var(--ink)] px-5 py-4">
-          <div className="mono-furniture flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 border-b-[1.5px] border-[var(--ink)] px-gutter py-4">
+          <div className="mono-furniture flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-[var(--red)]">{item.statusMark}</span>
             <span className="text-[var(--muted)]">{item.category}</span>
           </div>
@@ -75,20 +76,20 @@ export default function InspectionDrawer({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="mono-furniture border-[1.5px] border-[var(--ink)] px-3 py-1.5 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors cursor-pointer"
+            className="mono-furniture shrink-0 cursor-pointer border-[1.5px] border-[var(--ink)] px-3 py-1.5 text-[var(--ink)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)]"
           >
             CLOSE [ESC]
           </button>
         </div>
 
-        <div className="flex-1 space-y-6 p-5 sm:p-7">
+        <div className="flex flex-1 flex-col gap-block px-gutter py-block">
           <div>
             <p className="mono-furniture mb-2 text-[var(--muted)]">
               {item.discipline}
             </p>
             <h2
               id="drawer-title"
-              className="font-display-anton text-4xl sm:text-5xl text-[var(--ink)]"
+              className="font-display-anton text-h2 text-[var(--ink)]"
             >
               {item.title}
             </h2>
@@ -110,6 +111,14 @@ export default function InspectionDrawer({
           <p className="text-base leading-relaxed text-[var(--ink)]">
             {item.summary}
           </p>
+
+          {item.diagram && (
+            <ProjectDiagram
+              key={item.id}
+              diagram={item.diagram}
+              title={item.title}
+            />
+          )}
 
           {item.highlights.length > 0 && (
             <div className="border-t border-[var(--hairline)] pt-4">
@@ -135,8 +144,19 @@ export default function InspectionDrawer({
           </div>
         </div>
 
+        {item.ownershipNote && (
+          <div className="border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-gutter py-4">
+            <p className="mono-furniture mb-1 text-[var(--red)]">
+              CLIENT WORK · PROOF OF WORK
+            </p>
+            <p className="text-sm leading-relaxed text-[var(--ink)]">
+              {item.ownershipNote}
+            </p>
+          </div>
+        )}
+
         {(item.liveUrl || item.repoUrl) && (
-          <div className="flex flex-wrap gap-3 border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-5 py-4">
+          <div className="flex flex-wrap gap-3 border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-gutter py-4">
             {item.liveUrl && (
               <a
                 href={item.liveUrl}

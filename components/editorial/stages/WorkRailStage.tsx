@@ -10,26 +10,38 @@ import {
   type RefObject,
 } from "react";
 import ProjectPlateCanvas from "../plates/ProjectPlateCanvas";
+import { stageProgressForCard } from "../ScrollChoreographer";
 import SplitText from "../SplitText";
 
 interface WorkRailStageProps {
   stageRef: RefObject<HTMLElement | null>;
   projects: ArchiveLedgerItem[];
+  /** Card the rail is currently on, driven by ScrollChoreographer. */
+  activeIndex: number;
   onInspect: (item: ArchiveLedgerItem) => void;
   config: HomeSectionsConfig["work"];
   number: string;
 }
 
+/** Phones scroll one card at a time: a viewport to settle in, then ~65svh per card. */
+const PHONE_BASE_SVH = 100;
+const PHONE_SVH_PER_CARD = 65;
+
+const stepButtonClass =
+  "mono-furniture cursor-pointer border border-[var(--ink)] bg-[var(--paper)] px-2.5 py-1 text-[var(--ink)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)] disabled:cursor-default disabled:opacity-35 disabled:hover:border-[var(--ink)] disabled:hover:text-[var(--ink)]";
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
 function WorkRailStage({
   stageRef,
   projects,
+  activeIndex,
   onInspect,
   config,
   number,
 }: WorkRailStageProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [hasOverflow, setHasOverflow] = useState(true);
 
   useEffect(() => {
@@ -38,13 +50,13 @@ function WorkRailStage({
     const stage = stageRef.current;
     if (!viewport || !track || !stage) return;
 
-    // Scoped to the stage so the rail's transform is the only thing it touches.
+    // offsetWidth is the untransformed layout width, padding included, so
+    // the last card ends exactly on the viewport's edge (desktop) or centre
+    // (phones) at progress 1. Scoped to the stage so the rail's transform is
+    // the only thing it touches.
     const computeOverflow = () => {
-      const overflow = Math.max(0, track.scrollWidth - viewport.clientWidth);
-      stage.style.setProperty(
-        "--rail-overflow",
-        `${overflow.toFixed(2)}px`
-      );
+      const overflow = Math.max(0, track.offsetWidth - viewport.clientWidth);
+      stage.style.setProperty("--rail-overflow", `${overflow.toFixed(2)}px`);
       setHasOverflow(overflow > 2);
     };
 
@@ -56,43 +68,44 @@ function WorkRailStage({
     return () => observer.disconnect();
   }, [projects.length, stageRef]);
 
-  const stepToCard = (nextIdx: number) => {
-    const clamped = Math.max(0, Math.min(projects.length - 1, nextIdx));
-    setActiveIndex(clamped);
+  const count = projects.length;
+  const current = Math.max(0, Math.min(count - 1, activeIndex));
 
+  const stepToCard = (nextIdx: number) => {
     const stage = stageRef.current;
     if (!stage) return;
-
-    const rect = stage.getBoundingClientRect();
-    const absoluteTop = window.scrollY + rect.top;
+    const clamped = Math.max(0, Math.min(count - 1, nextIdx));
+    const absoluteTop = window.scrollY + stage.getBoundingClientRect().top;
     const span = Math.max(1, stage.offsetHeight - window.innerHeight);
-    const ratio =
-      projects.length > 1 ? clamped / (projects.length - 1) : 0;
-    const targetP3 = 0.04 + ratio * 0.92;
-
     window.scrollTo({
-      top: absoluteTop + span * targetP3,
+      top: absoluteTop + span * stageProgressForCard(clamped, count),
       behavior: "smooth",
     });
   };
 
-  const countCode = String(projects.length).padStart(2, "0");
+  const stageStyle = {
+    "--rail-h": `${config.scrollSvh}svh`,
+    "--rail-h-phone": `${PHONE_BASE_SVH + count * PHONE_SVH_PER_CARD}svh`,
+  } as CSSProperties;
 
   return (
     <section
       id="work"
       ref={stageRef}
       aria-label="Selected Works Rail"
-      className="stage-pinned stage-mobile-flow border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] text-[var(--ink)]"
-      style={{ height: hasOverflow ? `${config.scrollSvh}svh` : "auto" }}
+      data-cards={count}
+      className={`stage-pinned border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] text-[var(--ink)] ${
+        hasOverflow ? "h-(--rail-h-phone) md:h-(--rail-h)" : "h-auto"
+      }`}
+      style={stageStyle}
     >
-      <div className="stage__sticky flex flex-col justify-between gap-6 px-4 py-16 sm:px-6 md:gap-0 md:pb-8 md:pt-20">
-        <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="stage__sticky stage-frame flex flex-col justify-between gap-stack max-md:justify-center max-md:gap-block">
+        <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-stack">
           <div>
             <p className="mono-furniture mb-1 text-[var(--red)]" data-rev="">
               {number} / {config.label}
             </p>
-            <h2 className="font-display-anton text-4xl sm:text-5xl">
+            <h2 className="font-display-anton text-h2">
               <SplitText text={config.heading} />
             </h2>
           </div>
@@ -107,16 +120,18 @@ function WorkRailStage({
           )}
         </div>
 
+        {/* Full-bleed on phones so the centred card can peek its neighbours. */}
         <div
           ref={viewportRef}
-          className="no-scrollbar mx-auto w-full max-w-[1040px] overflow-x-auto snap-x snap-mandatory py-3 md:overflow-hidden"
+          className="mx-auto w-full max-w-[1040px] overflow-hidden py-3 max-md:-mx-gutter max-md:w-auto max-md:max-w-none"
         >
-          <div ref={trackRef} className="rail-track px-0.5">
+          <div ref={trackRef} className="rail-track md:px-0.5">
             {projects.map((project, idx) => (
               <article
                 key={project.id}
                 role="button"
                 tabIndex={0}
+                aria-label={`Inspect ${project.title}`}
                 onClick={() => onInspect(project)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -125,10 +140,11 @@ function WorkRailStage({
                   }
                 }}
                 data-rev=""
+                data-active={idx === current ? "" : undefined}
                 style={{ "--d": `${idx * 65}ms` } as CSSProperties}
-                className="group flex flex-[0_0_240px] sm:flex-[0_0_270px] md:flex-[0_0_clamp(240px,26vw,300px)] snap-start cursor-pointer flex-col border-[1.5px] border-[var(--ink)] bg-[var(--paper)] transition-colors hover:border-[var(--red)]"
+                className="rail-card group flex cursor-pointer flex-col border-[1.5px] border-[var(--ink)] bg-[var(--paper)] transition-colors hover:border-[var(--red)] md:flex-[0_0_clamp(240px,26vw,300px)]"
               >
-                <div className="aspect-[4/3] md:aspect-[3/4] md:max-h-[44svh] w-full border-b-[1.5px] border-[var(--ink)]">
+                <div className="aspect-[4/3] w-full border-b-[1.5px] border-[var(--ink)] max-md:max-h-[34svh] md:aspect-[3/4] md:max-h-[44svh]">
                   <ProjectPlateCanvas
                     slug={project.id}
                     indexCode={project.index}
@@ -136,11 +152,11 @@ function WorkRailStage({
                 </div>
                 <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
                   <div>
-                    <div className="mb-1 flex items-center justify-between gap-2">
-                      <span className="mono-furniture text-[var(--red)]">
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                      <span className="mono-furniture whitespace-nowrap text-[var(--red)]">
                         {project.statusMark}
                       </span>
-                      <span className="mono-furniture text-[var(--muted)] group-hover:text-[var(--ink)]">
+                      <span className="mono-furniture ml-auto shrink-0 text-[var(--muted)] group-hover:text-[var(--ink)]">
                         INSPECT ↗
                       </span>
                     </div>
@@ -157,13 +173,17 @@ function WorkRailStage({
           </div>
         </div>
 
-        <div className="mx-auto flex w-full max-w-[1040px] items-center gap-4">
-          <span className="mono-furniture shrink-0 text-[var(--ink)]">
-            01 — {countCode}
+        <div className="mx-auto flex w-full max-w-[1040px] items-center gap-3 sm:gap-4">
+          <span
+            className="mono-furniture shrink-0 tabular-nums text-[var(--ink)]"
+            aria-live="polite"
+            data-rail-counter=""
+          >
+            {hasOverflow ? `${pad2(current + 1)} / ${pad2(count)}` : `01 — ${pad2(count)}`}
           </span>
           {hasOverflow ? (
             <>
-              <div className="relative h-[2px] flex-1 bg-[var(--hairline)]">
+              <div className="relative h-[2px] min-w-6 flex-1 bg-[var(--hairline)]">
                 <div
                   className="absolute inset-0 origin-left bg-[var(--red)]"
                   style={{ transform: "scaleX(var(--rail-progress, 0))" }}
@@ -172,15 +192,17 @@ function WorkRailStage({
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => stepToCard(activeIndex - 1)}
-                  className="mono-furniture cursor-pointer border border-[var(--ink)] bg-[var(--paper)] px-2.5 py-1 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
+                  onClick={() => stepToCard(current - 1)}
+                  disabled={current === 0}
+                  className={stepButtonClass}
                 >
                   ← PREV
                 </button>
                 <button
                   type="button"
-                  onClick={() => stepToCard(activeIndex + 1)}
-                  className="mono-furniture cursor-pointer border border-[var(--ink)] bg-[var(--paper)] px-2.5 py-1 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
+                  onClick={() => stepToCard(current + 1)}
+                  disabled={current === count - 1}
+                  className={stepButtonClass}
                 >
                   NEXT →
                 </button>

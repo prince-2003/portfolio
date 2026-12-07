@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import { getAllBlogSlugs, getBlogBySlug } from "@/lib/blogs";
 import type { Metadata } from "next";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!blog) {
     return {
-      title: "Blog Not Found",
+      title: `Page not found · ${siteConfig.name}`,
+      robots: { index: false },
     };
   }
 
@@ -42,7 +44,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   return (
-    <main className="min-h-svh bg-[var(--cream)] px-4 pb-20 pt-20 text-[var(--ink)] sm:px-6">
+    <main className="min-h-svh bg-[var(--cream)] px-gutter pb-section pt-[calc(var(--spacing-topbar)+var(--spacing-block))] text-[var(--ink)]">
       <article className="mx-auto max-w-4xl border-[1.5px] border-[var(--ink)] bg-[var(--paper)] p-6 sm:p-10">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b-[1.5px] border-[var(--ink)] pb-4">
           <Link
@@ -56,7 +58,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           </span>
         </div>
 
-        <h1 className="font-display-anton mb-4 text-4xl sm:text-6xl text-[var(--ink)]">
+        <h1 className="font-display-anton mb-4 text-h2-lg text-[var(--ink)]">
           {blog.frontmatter.title}
         </h1>
 

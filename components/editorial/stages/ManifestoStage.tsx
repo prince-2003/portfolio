@@ -24,7 +24,7 @@ function ManifestoStage({
       className="stage-pinned border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] text-[var(--ink)]"
       style={{ height: `${config.scrollSvh}svh` }}
     >
-      <div className="stage__sticky flex items-center justify-center px-4 pt-12 sm:px-6">
+      <div className="stage__sticky stage-frame flex items-center justify-center">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-center">
           <p className="mono-furniture mb-6 text-[var(--red)]" data-rev="">
             {number} / {config.label}

@@ -34,15 +34,15 @@ function ArchiveLedgerBand({
     <section
       id="archive"
       aria-label="Ruled Archive and Crafts Ledger"
-      className="border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-4 py-16 text-[var(--ink)] sm:px-6 sm:py-24"
+      className="border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-gutter py-section text-[var(--ink)]"
     >
-      <div className="mx-auto max-w-[1440px] space-y-8">
-        <div className="flex flex-col gap-6 border-b-[1.5px] border-[var(--ink)] pb-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-block">
+        <div className="flex flex-col gap-stack border-b-[1.5px] border-[var(--ink)] pb-stack lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="mono-furniture mb-1 text-[var(--red)]" data-rev="">
               {number} / {config.label}
             </p>
-            <h2 className="font-display-anton text-4xl sm:text-6xl">
+            <h2 className="font-display-anton text-h2-lg">
               <SplitText text={config.heading} />
             </h2>
           </div>

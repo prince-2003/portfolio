@@ -1,5 +1,5 @@
 {
-  "name": "lokendra",
+  "name": "prince-portfolio",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.1.0",
+    "@mermaid-js/layout-elk": "0.2.3",
     "@radix-ui/react-slot": "^1.2.4",
     "@tailwindcss/typography": "^0.5.19",
     "@types/mdx": "^2.0.13",
@@ -22,6 +23,7 @@
     "clsx": "^2.1.1",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.556.0",
+    "mermaid": "11.17.2",
     "motion": "^12.23.25",
     "next": "^16.3.4",
     "next-mdx-remote": "^6.0.0",

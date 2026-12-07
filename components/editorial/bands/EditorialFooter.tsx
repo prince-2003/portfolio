@@ -15,7 +15,7 @@ interface EditorialFooterProps {
   name: string;
   email: string;
   githubUser: string;
-  channels: { github: string; twitter: string; linkedin?: string };
+  channels: { github: string; twitter?: string; linkedin?: string };
   routes: FooterRoute[];
 }
 
@@ -41,22 +41,24 @@ export default function EditorialFooter({
 
   const channelLinks = [
     { label: "GITHUB ↗", href: channels.github },
-    { label: "X / TWITTER ↗", href: channels.twitter },
+    ...(channels.twitter
+      ? [{ label: "X / TWITTER ↗", href: channels.twitter }]
+      : []),
     ...(channels.linkedin
       ? [{ label: "LINKEDIN ↗", href: channels.linkedin }]
       : []),
   ];
 
   return (
-    <footer className="border-t-[1.5px] border-[var(--ink)] bg-[var(--loam)] px-4 py-16 text-[var(--cream)] sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-[1440px] space-y-14">
+    <footer className="border-t-[1.5px] border-[var(--ink)] bg-[var(--loam)] px-gutter py-section text-[var(--cream)]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-band">
         {/* Top CTA Grid */}
-        <div className="flex flex-col gap-6 border-b border-[var(--hairline-dark)] pb-12 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
+        <div className="flex flex-col gap-block border-b border-[var(--hairline-dark)] pb-band lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-stack">
             <p className="mono-furniture text-[var(--red)]" data-rev="">
               {sectionNumber} / {copy.label}
             </p>
-            <h2 className="font-display-anton text-5xl sm:text-7xl text-[var(--cream)]">
+            <h2 className="font-display-anton text-h2-xl text-[var(--cream)]">
               <SplitText text={copy.heading} />
             </h2>
             <p className="max-w-[54ch] text-sm sm:text-base text-[var(--muted-dark)]">
@@ -73,14 +75,14 @@ export default function EditorialFooter({
               email={email}
               label={`COPY EMAIL // ${email}`}
               copiedLabel="EMAIL COPIED ✓"
-              className="mono-furniture w-full sm:w-auto cursor-pointer border-[1.5px] border-[var(--cream)] bg-transparent px-4 py-3 text-left sm:text-center text-[var(--cream)] break-all hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
+              className="mono-furniture w-full sm:w-auto cursor-pointer border-[1.5px] border-[var(--cream)] bg-transparent px-4 py-3 text-left sm:text-center text-[var(--cream)] [overflow-wrap:anywhere] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
             />
           </div>
         </div>
 
         {/* Middle Grid: Links + 52-Week Punchcard */}
-        <div className="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-          <div className="grid min-w-0 grid-cols-2 gap-6 lg:grid-cols-1">
+        <div className="grid gap-block lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+          <div className="grid min-w-0 grid-cols-2 gap-block lg:grid-cols-1">
             <div className="space-y-2.5">
               <p className="mono-furniture text-[var(--muted-dark)]">CHANNELS</p>
               <ul className="space-y-2">
@@ -127,7 +129,7 @@ export default function EditorialFooter({
         </div>
 
         {/* Bottom Colophon */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline-dark)] pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-block gap-y-stack border-t border-[var(--hairline-dark)] pt-band">
           <span data-rev="" className="mono-furniture text-[var(--muted-dark)]">
             © {year} {name}
           </span>
@@ -138,6 +140,28 @@ export default function EditorialFooter({
           >
             {copy.colophon}
           </span>
+          {copy.credits && copy.credits.length > 0 && (
+            <span
+              data-rev=""
+              style={{ "--d": "75ms" } as CSSProperties}
+              className="text-[11px] leading-relaxed text-[var(--muted-dark)]"
+            >
+              {copy.credits.map((credit, idx) => (
+                <span key={credit.href}>
+                  {idx > 0 && " · "}
+                  {credit.prefix}{" "}
+                  <a
+                    href={credit.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-[var(--hairline-dark)] underline-offset-2 transition-colors hover:text-[var(--cream)]"
+                  >
+                    {credit.name}
+                  </a>
+                </span>
+              ))}
+            </span>
+          )}
           {validDate && (
             <span
               data-rev=""

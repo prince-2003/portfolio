@@ -3,9 +3,11 @@ import { techStack } from "@/config/techStack";
 import type { UserData } from "@/types";
 
 const coreStackSummary = techStack
-  .slice(0, 6)
+  .slice(0, 5)
   .map((item) => item.name.toUpperCase())
   .join(" · ");
+
+const availability = "OPEN FOR FREELANCE PROJECTS";
 
 const displayName = profile.name.toUpperCase();
 
@@ -34,8 +36,8 @@ const userData: UserData = {
       "archive",
       "writing",
     ],
-    hero: { enabled: true, scrollSvh: 280 },
-    manifesto: { enabled: true, label: "ENGINEERING THESIS", scrollSvh: 260 },
+    hero: { enabled: true, scrollSvh: 200 },
+    manifesto: { enabled: true, label: "THE PROMISE", scrollSvh: 260 },
     work: {
       enabled: true,
       label: "SELECTED BUILDS",
@@ -46,9 +48,9 @@ const userData: UserData = {
     },
     dossier: {
       enabled: true,
-      label: "DEVELOPER DOSSIER",
+      label: "AT A GLANCE",
       heading: "LIVE SPEC SHEET",
-      navLabel: "DOSSIER",
+      navLabel: "SPEC SHEET",
       scrollSvh: 420,
     },
     experience: {
@@ -61,37 +63,43 @@ const userData: UserData = {
     },
     archive: {
       enabled: true,
-      label: "RULED ARCHIVE & UI CRAFTS",
+      label: "RULED ARCHIVE",
       heading: "INDEX LEDGER",
       navLabel: "ARCHIVE",
-      filters: ["ALL", "PRODUCT", "SYSTEMS", "DESIGN", "UI CRAFTS"],
+      filters: ["ALL", "PRODUCT", "SYSTEMS"],
     },
+    // Writing + FAQ band. With no posts in content/blogs/ and an empty
+    // `emptyText`, only the FAQs show. When you publish a post, set navLabel
+    // back to "WRITING".
     writing: {
       enabled: true,
       label: "WRITING & NOTES",
       heading: "FIELD DISPATCHES",
-      navLabel: "WRITING",
-      emptyText: "NO DISPATCHES PUBLISHED YET",
-      faqLabel: "SPECIFICATIONS & FAQ",
-      faqHeading: "COMMON QUERIES",
+      navLabel: "FAQ",
+      emptyText: "",
+      faqLabel: "WORKING WITH ME",
+      faqHeading: "BEFORE YOU HIRE ME",
     },
   },
 
-  /** Standalone pages linked from the nav and footer. */
+  /**
+   * Standalone pages linked from the nav and footer. All off for launch;
+   * their routes were removed, so re-adding one means adding its page too.
+   */
   pages: {
     proofOfWork: {
-      enabled: true,
+      enabled: false,
       href: "/work",
       footerLabel: "PROOF OF WORK",
     },
     gallery: {
-      enabled: true,
+      enabled: false,
       href: "/design",
       navLabel: "GALLERY",
       footerLabel: "DESIGN GALLERY",
     },
     art: {
-      enabled: true,
+      enabled: false,
       href: "/art",
       navLabel: "ART",
       footerLabel: "ART ARCHIVE",
@@ -99,271 +107,293 @@ const userData: UserData = {
   },
 
   hero: {
-    roleLine: "SOFTWARE & SYSTEMS ENGINEER",
+    roleLine: "SOFTWARE ENGINEER",
     brandLine: displayName,
     edition: "ED. 2026",
-    location: "INDIA · REMOTE",
+    location: "PUNE, INDIA · REMOTE",
   },
   manifesto:
-    "I BUILD STANDOUT PRODUCTS BY BLENDING PROBLEM-SOLVING WITH DESIGN THINKING.",
+    "YOU BRING THE PROBLEM. I SHIP THE SOFTWARE THAT SOLVES IT.",
+  /**
+   * "At a glance" profile card. Each fact is one step; the card fills in one
+   * row per step as the visitor scrolls, and the steps in the left-hand list
+   * jump straight to it.
+   */
   dossier: {
-    specimenId: "SPECIMEN NO. 01",
-    locationTag: "IN · UTC+5:30",
+    cardTag: `@${profile.handle}`,
+    locationTag: "PUNE · UTC+5:30",
     fullName: displayName,
-    disciplineLine: "SOFTWARE & FRONTEND SYSTEMS",
+    disciplineLine: "BACKEND · AI · WEB & MOBILE APPS",
     bioLede:
-      "A software engineer who codes and designs with purpose. Building resilient interfaces, developer tooling, and high-throughput web products.",
-    stackRowValue: coreStackSummary,
-    verifiedRowValue: "20+ PROD FEATURES · KEYCHAIN",
-    windowRowValue: "2026 · OPEN TO CONVERSATIONS",
-    // Drop your PDF at public/resume.pdf and set resumeUrl: "/resume.pdf"
-    resumeUrl: undefined,
+      "I'm a software engineer who builds the parts of a product that have to work: backend services, AI features like document search and voice assistants, and complete web and mobile apps — from first sketch to production.",
+    availability,
+    resumeUrl: "/resume.pdf",
+    // Portrait on the spec-sheet card. Drop a square/portrait JPG at
+    // public/profile.jpg; until then the card shows your initial.
+    photo: "/profile.jpg",
     email: profile.email,
-    phaseCues: [
-      "01 // INDEX CORE STACK",
-      "02 // VERIFY PRODUCTION PROOF",
-      "03 // STAMP AVAILABILITY WINDOW",
-      "04 // OPEN PERFORATION STUB",
-    ],
-    phaseStatus: [
-      "LOADING DOSSIER // 01",
-      "BENCHMARK CONFIRMED // 02",
-      "STAMPING WINDOW // 03",
-      "PERFORATION OPEN // READY",
+    facts: [
+      {
+        step: "WHAT I BUILD",
+        label: "BUILDS",
+        value: "APIS · AI FEATURES · WEB & MOBILE APPS",
+      },
+      { step: "WHAT I BUILD IT WITH", label: "STACK", value: coreStackSummary },
+      {
+        step: "PROOF IT WORKS",
+        label: "PROOF",
+        value: "2 CLIENT PRODUCTS · 2 HACKATHON WINS",
+      },
+      { step: "HOW TO WORK WITH ME", label: "STATUS", value: availability },
     ],
   },
+
+
+  /**
+   * Newest first. Each "\n" in a description starts a new bullet; the first
+   * sentence is the one-line summary shown on the experience stage.
+   */
   experience: [
     {
       id: 1,
-      role: "Frontend Engineer",
-      company: "Keychain",
-      startDate: "Sep 2025",
+      role: "Java Backend Engineer",
+      // Employer kept confidential on purpose; no link.
+      company: "Leading UK Bank",
+      startDate: "Jul 2026",
       endDate: "Present",
-      link: "https://www.keychain.com/",
-      tag: "ERP · PRODUCTION",
+      tag: "BANKING · JAVA BACKEND · CONFIDENTIAL",
+      // DRAFT: check every line against what you actually work on.
       description:
-        "Shipped 20+ features across Food Safety, Inventory, Procurement, and Forms modules — including vendor items mapping, automatic lot numbering, dynamic form titles, global tagging system, bulk form actions, and storage location improvements.\nBuilt a demo account automation system reducing provisioning time from 1 full engineering day to under 30 minutes, directly accelerating sales velocity.\nImplemented the ability to change form field types in the Form Builder with dependency-aware safeguards (conditions, automations, dynamic titles, ERP links), reducing form rebuild cycles during setup.\nDrove epoch time migration across the Documents module, eliminating timezone-related date bugs and standardizing time handling across the codebase.\nWorking in the onboarding team to ingest customer data into the ERP platform, including items and SKUs, inventory data, data translation, and validation error resolution.",
+        "Building and maintaining Java backend services for core banking workflows, with Gradle builds and REST APIs used by internal teams and customer-facing channels.\nWriting data-access and integration layers against relational databases, with a focus on transactional correctness, input validation and audit trails.\nShipping changes to regulated production systems through the bank's code review, testing, security and change-management process.",
     },
     {
       id: 2,
-      role: "Frontend Engineer",
-      company: "Induced AI",
-      startDate: "Apr 2025",
-      endDate: "Sep 2025",
-      link: "https://www.induced.ai/",
-      tag: "AI WORKFLOWS",
-      proofUrl: "/work",
-      proofLabel: "PROOF OF WORK ↗",
+      role: "Business Technology Solutions Associate",
+      company: "ZS Associates",
+      startDate: "Jan 2026",
+      endDate: "Jun 2026",
+      link: "https://www.zs.com/",
+      tag: "AI AGENTS · DATA PIPELINES · PUNE",
       description:
-        "Worked on the Venus codebase to ship features like AI chat, the screener page, and citations in markdown content, plus bug fixes.\nBuilt and maintained internal platforms like Tmhcc, enabling multi-agent data processing workflows.\nWorked on Validex, a rule-based document validation engine supporting custom presets for compliance checking.\nBuilt Docs, a unified documentation system using MDX, OpenAPI, and Fuma Docs with a live API playground.\nLeveraged Zustand, React Query, Next.js, and Tailwind CSS across projects to ensure state management, responsive UIs, and efficient data fetching.",
+        "Built AI agent workflows with LangGraph and Databricks Mosaic AI that automate multi-step business processes.\nDeveloped and optimised ETL pipelines that transform high-volume datasets, keeping data accurate and available.\nBuilt analytics solutions on the processed data that surfaced insights for data-driven business decisions.",
     },
     {
       id: 3,
-      role: "SDE Intern",
-      company: "Unolo",
-      startDate: "Feb 2025",
-      endDate: "Apr 2025",
-      link: "https://unolo.com",
-      tag: "WORKFORCE SAAS",
+      role: "Frontend Engineer Intern",
+      company: "Techsnap",
+      startDate: "Jan 2025",
+      endDate: "Mar 2025",
+      link: "https://techsnap.in",
+      tag: "INTERNSHIP · FRONTEND · REMOTE",
       description:
-        "Led end-to-end development of a custom field feature for employee management, improving flexibility.\nIntegrated automated punch-out status functionality and timeline visualization, reducing manual tracking time.\nEnhanced UX by adding confirmation dialogs, filters, and permission attributes for improved security.",
-    },
-    {
-      id: 4,
-      role: "UI/UX Designer",
-      company: "Snipe",
-      startDate: "Aug 2024",
-      endDate: "Jan 2025",
-      link: "https://snipeit.ai",
-      tag: "PRODUCT DESIGN",
-      description:
-        "Designed end-to-end product interfaces, design systems, and user flows.",
+        "Built 15+ reusable React components and integrated REST APIs for the company's Learning Management System.\nRaised the Lighthouse performance score by 20 points with lazy loading and code-splitting.\nRedesigned a key user workflow to cut the number of clicks required, improving task completion rates.",
     },
   ],
+
+  /**
+   * `featured: true` puts a project on the scrolling work rail (in this
+   * order); the rest go in the archive ledger. Categories must match the
+   * archive filters. Highlights are backed by each repo's code; numbers are
+   * only used where they can be shown.
+   */
   projects: [
     {
-      id: "engg-space",
-      title: "Engg.space",
+      id: "cu-homes",
+      title: "CU Homes",
       description:
-        "A space for engineers to browse their next job from recently funded startups.",
-      tags: [
-        "Next.js",
-        "TypeScript",
-        "Turso",
-        "Drizzle ORM",
-        "BetterAuth",
-        "Cloudflare Workers",
-        "Chrome Extension",
-      ],
-      Livelink: "https://engg.space/?utm_source=lokendra.tech",
+        "Multi-vendor home-furniture marketplace for the UAE: web storefront, vendor portal and mobile app on one Node/Postgres backend.",
+      tags: ["Node.js", "TypeScript", "PostgreSQL", "Next.js", "React Native", "Docker"],
+      // Client project: rights belong to the client, so it's shown as proof
+      // of work on the Live Spec Sheet rather than on the work rail.
+      client: { role: "LEAD BACKEND ENGINEER" },
       gitHubLink: null,
-      imageSrc: "https://lokendrakushwah12.github.io/cdn/engg.png",
-      date: "FEB 2026",
+      date: "2025–26",
+      category: "PRODUCT",
+      highlights: [
+        "Split the platform into five services (API, real-time, general, payment and shipment workers), each in its own container, plus a PDF renderer.",
+        "Postgres-native job queue: an insert trigger fires NOTIFY, workers claim jobs with SKIP LOCKED and retry with backoff, and stuck jobs are recovered on startup.",
+        "Wrote a carrier-agnostic shipping SDK with an Aramex SOAP provider, and Telr payments with webhook handling and a reconciliation worker.",
+        "Checkout engine that picks each vendor's best warehouse (fewest shipments, then distance) and applies per-country tax formulas set by admins.",
+        "Vendors bulk-import catalogues from XLSX through presigned uploads, with row validation, image fetching and per-plan listing limits.",
+      ],
+    },
+    {
+      id: "splitr",
+      title: "Splitr",
+      description:
+        "Offline-first PWA for splitting group expenses: passkey sign-in, keeps working without signal, syncs in real time and settles up over UPI.",
+      tags: ["React", "TypeScript", "Node.js", "Redis", "WebSockets", "WebAuthn", "MongoDB", "Docker"],
+      Livelink: "https://splitr-gray.vercel.app/",
+      gitHubLink: null,
+      date: "DEC 2026",
       working: true,
       featured: true,
       category: "PRODUCT",
       highlights: [
-        "Edge-first job discovery powered by Turso, Drizzle ORM, and Cloudflare Workers.",
-        "BetterAuth session pipeline paired with a companion Chrome Extension.",
-        "Curated signal filtering for recently funded engineering teams.",
+        "Works offline: a FIFO mutation queue with optimistic IDs replays edits on reconnect, with a guided flow to resolve version conflicts.",
+        "Passwordless auth: non-extractable ECDSA P-256 device keys sign every request (nonce and timestamp replay protection), backed by WebAuthn passkeys and hashed recovery codes.",
+        "Real-time sync through a WebSocket hub with Redis fan-out, plus an integer-paise ledger with debt simplification and UPI QR settle-up, covered by automated tests.",
       ],
     },
     {
-      id: "stashr",
-      title: "STASHR",
-      description: "Organize Your Bookmarks",
-      tags: ["Next.js", "React Query", "Typescript", "Tailwind CSS", "MongoDB"],
-      Livelink: "https://stashr.in/?utm_source=lokendra.tech",
-      gitHubLink: "https://github.com/Lokendrakushwah12/stashr",
-      imageSrc: "https://lokendrakushwah12.github.io/cdn/stashr.webp",
-      date: "AUG 2025",
-      working: false,
+      id: "echocare",
+      title: "EchoCare",
+      description:
+        "AI voice companion that phones patients for medication check-ins and holds a natural, interruptible conversation.",
+      tags: ["Node.js", "Twilio", "Gemini", "Murf.AI", "Speech-to-Text", "Supabase", "Next.js"],
+      Livelink: "https://echocare-seven.vercel.app/",
+      gitHubLink: "https://github.com/gobardan1707/ECHOCARE/",
+      date: "JUL 2025",
       featured: true,
       category: "PRODUCT",
       highlights: [
-        "Fast keyboard-first bookmark organization with optimistic React Query updates.",
-        "Structured collections and tag indexing backed by MongoDB.",
-        "Clean editorial reading and retrieval interface built in Next.js.",
+        "1st place, Murf.AI Coding Challenge 2 (team project).",
+        "Live phone pipeline: Twilio media streams into streaming speech-to-text, Gemini and Murf voices, all over WebSockets.",
+        "Callers can interrupt mid-sentence, and replies start speaking before the AI has finished writing them.",
+        "Scheduled calls in Hindi or English with each patient's chosen voice, and a structured clinical summary saved after every call.",
       ],
     },
     {
-      id: "meet-bot",
-      title: "MEET-BOT",
-      description: "Real-Time Meeting Transcription Made Effortless",
-      tags: ["Node.js", "WebSocket", "Redis", "Puppeteer"],
-      gitHubLink: "https://github.com/Lokendrakushwah12/meet-bot",
-      imageSrc: "https://lokendrakushwah12.github.io/cdn/meet-bot.webp",
-      date: "MAR 2025",
-      working: false,
+      id: "hybrid-rag",
+      title: "Hybrid RAG Engine",
+      description:
+        "Document Q&A API that blends keyword and semantic search, reranks results on CPU and answers with Gemini.",
+      tags: ["Python", "FastAPI", "Qdrant", "FastEmbed", "FlashRank", "Gemini"],
+      gitHubLink: null,
+      date: "SEP 2026",
       featured: true,
       category: "SYSTEMS",
       highlights: [
-        "Automated headless browser meeting joiner orchestrated via Puppeteer.",
-        "Low-latency WebSocket audio streaming and transcript relay.",
-        "Redis-backed job coordination for concurrent meeting sessions.",
+        "Hybrid retrieval: dense embeddings and BM25 sparse vectors in one Qdrant collection, fused server-side with reciprocal rank fusion.",
+        "A FlashRank cross-encoder reranks candidates on CPU, falling back to vector scores if the model is unavailable.",
+        "Content-hashed document IDs so the same file is never embedded twice, with in-memory PDF parsing via PyMuPDF.",
       ],
     },
     {
-      id: "anubhav",
-      title: "ANUBHAV",
+      id: "socrates",
+      title: "Socrates",
       description:
-        "It is a web-based platform that offers articles and resources focused on college placements and interview experiences.",
-      tags: [
-        "React.js",
-        "Tailwind CSS",
-        "Framer Motion",
-        "Node.js",
-        "Express.js",
-      ],
-      Livelink: "https://anubhav.ossclub.in",
-      gitHubLink: "https://github.com/aitoss/Anubhav-frontend-23",
-      imageSrc: "https://lokendrakushwah12.github.io/cdn/anubhav.webp",
+        "Coding-practice platform where an AI tutor asks guiding questions about your failing code instead of handing over the answer.",
+      tags: ["Next.js", "TypeScript", "FastAPI", "Gemini", "Firebase", "Monaco Editor"],
+      Livelink: "https://socrates1.vercel.app/",
+      gitHubLink: "https://github.com/prince-2003/Socrates",
       date: "OCT 2024",
-      working: false,
       featured: true,
       category: "PRODUCT",
       highlights: [
-        "Community-driven archive of verified placement and interview write-ups.",
-        "Structured search and filtering across companies, roles, and topics.",
-        "Full-stack React and Express.js publishing workflow.",
+        "In-browser Monaco editor that runs your code against each problem's test cases and reports pass, fail or error per case.",
+        "The tutor sees which tests failed and replies with short Socratic hints, keeping chat memory for each session.",
+        "Firebase sign-in exchanged for httpOnly session cookies, verified with revocation checks on the data routes.",
       ],
     },
     {
-      id: "pixa-ui",
-      title: "PIXA/UI",
+      id: "brq",
+      title: "BRQ",
       description:
-        "Pixa/UI - Curated collection of versatile Next.js components.",
-      tags: ["Next.js", "Tailwind CSS", "Framer Motion", "NPM Package"],
-      Livelink: "https://pixaui.com/?utm_source=lokendra.tech",
-      gitHubLink: "https://github.com/Lokendrakushwah12/pixa-ui",
-      imageSrc: "https://lokendrakushwah12.github.io/cdn/pixa.png",
-      date: "AUG 2024",
-      working: true,
-      featured: true,
-      category: "DESIGN",
+        "Hyperlocal quick-commerce marketplace with buyer and seller apps; I built most of the React Native seller app.",
+      tags: ["React Native", "Expo", "TypeScript", "Node.js", "PostgreSQL", "Firebase Auth"],
+      // Client project: shown as proof of work on the Live Spec Sheet.
+      client: { role: "REACT NATIVE · SELLER APP" },
+      gitHubLink: null,
+      date: "2025",
+      category: "PRODUCT",
       highlights: [
-        "Reusable, accessible Next.js UI primitives distributed as an NPM package.",
-        "Composable motion patterns built with Tailwind CSS and Framer Motion.",
-        "Interactive documentation and live component previews.",
+        "Seller app in Expo Router with 17 screens across onboarding, catalogue, orders and an admin console, routed by account role.",
+        "Catalogue tools for shopkeepers: bulk CSV upload checked and parsed on the device, and product photos uploaded straight to an image CDN.",
+        "New stores stay hidden from buyers until an admin approves them, through role-protected API routes.",
+      ],
+    },
+    {
+      id: "uav-detection",
+      title: "Drone Shield",
+      description:
+        "UAV detection system for electro-optical video, comparing YOLO, DETR and ensemble detectors. B.E. capstone, AIT Pune.",
+      tags: ["Python", "YOLO", "RT-DETR", "Weighted Box Fusion", "React", "TypeScript"],
+      gitHubLink: null,
+      date: "JUN 2026",
+      category: "SYSTEMS",
+      // Backend highlights are from the capstone write-up; that code isn't in
+      // the public frontend repo.
+      highlights: [
+        "Two-stage cascade: fast screening, then a multi-model verification ensemble fused with Weighted Box Fusion.",
+        "EMA confidence smoothing and a three-condition temporal gate filter out transient false positives.",
+        "Benchmark dashboard comparing each detector's speed and accuracy side by side, with an offline fallback.",
+      ],
+    },
+    {
+      id: "fintrack",
+      title: "FinTrack",
+      description:
+        "Personal finance app to log income and spending, see where money goes by category, and get AI-written savings advice.",
+      tags: ["Node.js", "Express", "PostgreSQL", "Gemini", "ApexCharts", "Tailwind CSS"],
+      Livelink: "https://fintrack-6zz7.onrender.com/",
+      gitHubLink: "https://github.com/prince-2003/FinTrack",
+      date: "OCT 2024",
+      category: "PRODUCT",
+      highlights: [
+        "Gemini reads your balance, savings target and category spend and writes a short, rupee-specific savings tip.",
+        "Advice is cached and only regenerated when your data changes, so dashboard loads don't call the model.",
+        "Dashboard data comes from five parallel Postgres queries; sessions are stored in Postgres with bcrypt-hashed passwords.",
       ],
     },
   ],
-  crafts: [
-    {
-      id: "craft-menu",
-      index: "C1",
-      title: "MENU CRAFT",
-      category: "UI CRAFTS",
-      discipline: "INTERACTION · BASE UI",
-      stack: "REACT · BASE UI · TAILWIND",
-      statusMark: "CRAFT / 01",
-      summary:
-        "Keyboard-accessible dropdown menu primitive with crisp state transitions and audio-tactile feedback.",
-      highlights: [
-        "Full keyboard navigation and focus-ring discipline.",
-        "Zero-radius warm-print surface overrides inside the inspection bay.",
-      ],
-      craftComponentKey: "menu",
-    },
-    {
-      id: "craft-tabs",
-      index: "C2",
-      title: "INTERACTIVE TABS",
-      category: "UI CRAFTS",
-      discipline: "NAVIGATION · STATE",
-      stack: "REACT · BASE UI · MOTION",
-      statusMark: "CRAFT / 02",
-      summary:
-        "Composable tab strip with shared active indicator and keyboard arrow-key support.",
-      highlights: [
-        "Deterministic tab selection without layout shift.",
-        "Accessible ARIA tablist semantics.",
-      ],
-      craftComponentKey: "tabs",
-    },
-    {
-      id: "craft-toast",
-      index: "C3",
-      title: "TOAST SYSTEM",
-      category: "UI CRAFTS",
-      discipline: "FEEDBACK · PORTAL",
-      stack: "REACT · BASE UI · TOAST MANAGER",
-      statusMark: "CRAFT / 03",
-      summary:
-        "Imperative toast notification queue supporting default, info, success, warning, loading, and error states.",
-      highlights: [
-        "Backed by root ToastProvider and imperative toastManager.",
-        "Accessible status announcements without blocking interaction.",
-      ],
-      craftComponentKey: "toast",
-    },
-  ],
+
+  /**
+   * Interactive UI demos listed in the archive under "UI CRAFTS" (menu, tabs
+   * and toast components are built in). Off for launch; to show one, add an
+   * entry with `craftComponentKey` and add "UI CRAFTS" to the archive filters.
+   */
+  crafts: [],
+
+  // Written for founders and teams hiring a freelancer. DRAFT: make sure
+  // every promise here is one you're happy to keep.
   faqs: [
     {
-      question: "What kind of engineering work do you focus on?",
+      question: "What can you build for me?",
       answer:
-        "Product-minded frontend and full-stack systems engineering: complex SaaS workflows, design systems, edge-deployed Next.js applications, and high-craft interactive interfaces.",
+        "Backend APIs and services, AI features such as search and Q&A over your own documents or voice assistants, and complete web or mobile apps — plus the unglamorous parts like payments, logistics integrations and admin dashboards.",
     },
     {
-      question: "How is this portfolio built and deployed?",
+      question: "I have an idea, not a spec. Can you still help?",
       answer:
-        "Built with Next.js App Router, Tailwind CSS v4, procedural 2D HTML5 Canvas plates, and deployed on Cloudflare Workers via OpenNext.",
+        "Yes. We start with a short call, I turn the idea into a written scope with milestones, and you approve it before any code is written, so you know what you're getting and when.",
     },
     {
-      question: "How can we get in touch?",
+      question: "How does a project with you run?",
       answer:
-        "Use the Copy Email action in the Developer Dossier or Footer, or reach out directly via GitHub and X.",
+        "Milestone by milestone. You get regular progress updates and a live link to try the work as it's built, and the project ends with deployment, the source code and documentation handed over to you.",
+    },
+    {
+      question: "Can you work on an existing codebase?",
+      answer:
+        "Yes — adding features, fixing performance problems, untangling legacy code or taking over a project mid-way. I read before I rewrite.",
+    },
+    {
+      question: "How do we get started?",
+      answer:
+        "Copy my email from this page and send a few lines about what you're building, your timeline and your budget. I'll reply with next steps.",
     },
   ],
   footer: {
     label: "DISPATCH & CONTACT",
-    heading: "LET'S BUILD SOMETHING DURABLE",
+    heading: "LET'S BUILD SOMETHING THAT HOLDS UP",
     blurb:
-      "Direct engineering inquiries, collaborations, or product architecture reviews.",
+      "Always up for conversations on backend systems, AI pipelines and thoughtful web engineering.",
     colophon: "ANTON · INTER · MARTIAN MONO",
+    credits: [
+      {
+        prefix: "Design after",
+        name: "Zhou Jason",
+        href: "https://superdesign.dev/library/animated-scroll-printed-product-page-warm-cream-and-red-editorial-with-a-horizontal-card-rail",
+      },
+      {
+        prefix: "config architecture after",
+        name: "Lokendra Kushwah",
+        href: "https://github.com/lokendrakushwah12",
+      },
+    ],
     workRailLabel: "WORK RAIL",
   },
 };
 
 export default userData;
-

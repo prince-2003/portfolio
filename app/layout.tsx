@@ -3,6 +3,7 @@ import RevealObserver from "@/components/editorial/RevealObserver";
 import Topbar from "@/components/editorial/Topbar";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import { ToastProvider } from "@/components/ui/toast";
+import { profile, profileLinks } from "@/config/profile";
 import { siteConfig } from "@/config/site";
 import { themeCssVars } from "@/config/theme";
 import userData from "@/config/userData";
@@ -13,29 +14,69 @@ import {
   pageHrefs,
   sectionNumbers,
 } from "@/lib/sections";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
 
 // icon.png and apple-icon.png in app/ are picked up automatically.
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: siteConfig.name,
+  title: { default: siteConfig.title, template: siteConfig.titleTemplate },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.author.name, url: profileLinks.github }],
+  creator: siteConfig.author.name,
+  keywords: [...siteConfig.keywords],
+  category: siteConfig.category,
   manifest: "/manifest.json",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  ...(siteConfig.googleVerification
+    ? { verification: { google: siteConfig.googleVerification } }
+    : {}),
   openGraph: {
-    title: siteConfig.name,
+    type: "profile",
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+    url: "/",
+    title: siteConfig.title,
     description: siteConfig.description,
-    url: siteConfig.url,
-    images: [{ url: siteConfig.ogImage }],
+    images: [
+      {
+        url: siteConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: `${siteConfig.name} — ${siteConfig.jobTitle}`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
+    title: siteConfig.title,
     description: siteConfig.description,
-    creator: siteConfig.author.twitter,
-    images: [siteConfig.ogImage],
+    ...(siteConfig.author.twitter ? { creator: siteConfig.author.twitter } : {}),
+    images: [
+      { url: siteConfig.ogImage, alt: `${siteConfig.name} — ${siteConfig.jobTitle}` },
+    ],
   },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: siteConfig.themeColor.light },
+    { media: "(prefers-color-scheme: dark)", color: siteConfig.themeColor.dark },
+  ],
 };
 
 const navItems = buildNavItems(userData);
@@ -61,6 +102,7 @@ export default function RootLayout({
             <RevealObserver />
             <Topbar
               brandName={userData.personalInfo.name}
+              brandAccent={profile.handle ? `@${profile.handle}` : undefined}
               navItems={navItems}
               pageHrefs={knownPageHrefs}
             />
@@ -68,7 +110,7 @@ export default function RootLayout({
             <EditorialFooter
               sectionNumber={footerNumber}
               copy={userData.footer}
-              availability={userData.dossier.windowRowValue}
+              availability={userData.dossier.availability}
               name={userData.personalInfo.name}
               email={userData.personalInfo.email}
               githubUser={siteConfig.author.github}

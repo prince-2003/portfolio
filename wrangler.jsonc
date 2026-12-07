@@ -1,13 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "lokendra-tech",
+  "name": "prince-portfolio",
   "compatibility_date": "2025-09-23",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "routes": [
-    { "pattern": "lokiii.me", "custom_domain": true },
-    { "pattern": "www.lokiii.me", "custom_domain": true }
-  ],
+  // No custom domain yet: deploys to https://prince-portfolio.<your-subdomain>.workers.dev
+  // When you have one, add it here:
+  // "routes": [
+  //   { "pattern": "example.com", "custom_domain": true },
+  //   { "pattern": "www.example.com", "custom_domain": true }
+  // ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

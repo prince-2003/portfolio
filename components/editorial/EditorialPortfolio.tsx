@@ -1,5 +1,6 @@
 "use client";
 
+import { projectDiagrams } from "@/config/diagrams";
 import { enabledSections, sectionNumbers } from "@/lib/sections";
 import type { ArchiveLedgerItem, HomeSectionId, UserData } from "@/types";
 import dynamic from "next/dynamic";
@@ -43,6 +44,7 @@ export default function EditorialPortfolio({
 
   // Scroll-driven state. The stages are memoised, so a phase/chapter change
   // only re-renders the one stage that reads it.
+  const [railCard, setRailCard] = useState(0);
   const [packetPhase, setPacketPhase] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [inspectedItem, setInspectedItem] =
@@ -53,11 +55,18 @@ export default function EditorialPortfolio({
   const order = useMemo(() => enabledSections(userData), [userData]);
   const numbers = useMemo(() => sectionNumbers(userData), [userData]);
 
-  const { featuredProjects, archiveItems } = useMemo(() => {
-    const mapped = userData.projects.map((project, idx) => {
-      const indexCode = String(idx + 1).padStart(2, "0");
+  const { featuredProjects, archiveItems, clientWork } = useMemo(() => {
+    // Own projects and client work are numbered separately, so moving a
+    // project to client work never leaves gaps on the rail or archive.
+    let ownCount = 0;
+    let clientCount = 0;
+    const mapped = userData.projects.map((project) => {
+      const indexCode = project.client
+        ? `C${++clientCount}`
+        : String(++ownCount).padStart(2, "0");
+      const id = project.id || toSlug(project.title);
       const item: ArchiveLedgerItem = {
-        id: project.id || toSlug(project.title),
+        id,
         index: indexCode,
         title: project.title.toUpperCase(),
         category: project.category ?? "PRODUCT",
@@ -71,17 +80,31 @@ export default function EditorialPortfolio({
             : [`Built with ${project.tags.join(", ")}.`],
         liveUrl: project.Livelink,
         repoUrl: project.gitHubLink ?? undefined,
+        diagram: projectDiagrams[id],
       };
-      return { item, featured: Boolean(project.featured) };
+      if (project.client) {
+        item.discipline = project.client.role.toUpperCase();
+        item.statusMark = `CLIENT / ${project.date}`;
+        item.ownershipNote =
+          project.client.note ??
+          "Client project. The code and product rights belong to the client, so it's shown here as proof of work only.";
+      }
+      return {
+        item,
+        featured: Boolean(project.featured),
+        client: Boolean(project.client),
+      };
     });
 
-    const all = mapped.map((m) => m.item);
-    const featured = mapped.filter((m) => m.featured).map((m) => m.item);
-    const rest = mapped.filter((m) => !m.featured).map((m) => m.item);
+    const own = mapped.filter((m) => !m.client);
+    const all = own.map((m) => m.item);
+    const featured = own.filter((m) => m.featured).map((m) => m.item);
+    const rest = own.filter((m) => !m.featured).map((m) => m.item);
 
     return {
       featuredProjects: featured.length > 0 ? featured : all,
       archiveItems: [...(rest.length > 0 ? rest : all), ...userData.crafts],
+      clientWork: mapped.filter((m) => m.client).map((m) => m.item),
     };
   }, [userData.projects, userData.crafts]);
 
@@ -113,6 +136,7 @@ export default function EditorialPortfolio({
             key={id}
             stageRef={railRef}
             projects={featuredProjects}
+            activeIndex={railCard}
             onInspect={setInspectedItem}
             config={sections.work}
             number={numbers.work}
@@ -124,6 +148,8 @@ export default function EditorialPortfolio({
             key={id}
             stageRef={dossierRef}
             dossier={userData.dossier}
+            clientWork={clientWork}
+            onInspect={setInspectedItem}
             phase={packetPhase}
             config={sections.dossier}
             number={numbers.dossier}
@@ -171,7 +197,9 @@ export default function EditorialPortfolio({
         railRef={railRef}
         dossierRef={dossierRef}
         experienceRef={experienceRef}
+        railCount={featuredProjects.length}
         experienceCount={userData.experience.length}
+        onRailCardChange={setRailCard}
         onPacketPhaseChange={setPacketPhase}
         onSeasonChapterChange={setActiveChapter}
       />

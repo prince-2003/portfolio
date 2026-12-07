@@ -29,34 +29,54 @@ function ExperienceStage({
       id="experience"
       ref={stageRef}
       aria-label="Experience Topography"
-      className="stage-pinned stage-mobile-flow border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] text-[var(--ink)]"
+      className="stage-pinned border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] text-[var(--ink)]"
       style={{ height: stageHeight }}
     >
-      <div className="stage__sticky flex flex-col justify-center px-4 py-16 sm:px-6 md:py-12">
+      <div className="stage__sticky stage-frame flex flex-col justify-center">
         <ContourBandCanvas />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] space-y-6 bg-[var(--cream)]/92 p-4 border-[1.5px] border-[var(--ink)] sm:p-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col gap-block border-[1.5px] border-[var(--ink)] bg-[var(--cream)]/92 p-gutter">
+          <div className="flex flex-col gap-stack lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="mono-furniture mb-1 text-[var(--red)]" data-rev="">
                 {number} / {config.label}
               </p>
-              <h2 className="font-display-anton text-4xl sm:text-5xl">
+              <h2 className="font-display-anton text-h2">
                 <SplitText text={config.heading} />
               </h2>
             </div>
-            <span className="mono-furniture text-[var(--muted)]">
-              CHAPTER {String(activeChapter + 1).padStart(2, "0")} /{" "}
-              {String(count).padStart(2, "0")}
-            </span>
+            <div className="motion-only flex items-center gap-3">
+              <span
+                className="mono-furniture shrink-0 tabular-nums text-[var(--muted)]"
+                aria-live="polite"
+                data-chapter-counter=""
+              >
+                CHAPTER {String(activeChapter + 1).padStart(2, "0")} /{" "}
+                {String(count).padStart(2, "0")}
+              </span>
+              {/* Below lg one chapter shows at a time; this tracks the walk. */}
+              <div className="relative h-[2px] flex-1 bg-[var(--hairline)] lg:hidden">
+                <div
+                  className="absolute inset-0 origin-left bg-[var(--red)]"
+                  style={{ transform: "scaleX(var(--season-progress, 0))" }}
+                />
+              </div>
+            </div>
           </div>
 
+          {/* chapter-stack: below lg every chapter shares one grid cell and
+              the active one slides in (see globals.css). */}
           <div
-            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-[repeat(var(--chapters),minmax(0,1fr))]"
+            className="chapter-stack grid gap-5 lg:grid-cols-[repeat(var(--chapters),minmax(0,1fr))]"
             style={{ "--chapters": count } as CSSProperties}
           >
             {experience.map((item, idx) => {
               const isActive = idx === activeChapter;
+              const state = isActive
+                ? "active"
+                : idx < activeChapter
+                  ? "before"
+                  : "after";
               const firstSentence =
                 item.description.split("\n")[0]?.trim() || item.role;
               const isExternalProof = item.proofUrl?.startsWith("http");
@@ -66,30 +86,35 @@ function ExperienceStage({
                   key={item.id}
                   data-rev=""
                   style={{ "--d": `${idx * 65}ms` } as CSSProperties}
-                  className={`flex flex-col justify-between gap-3 border-t-2 pt-3 transition-opacity duration-300 max-md:opacity-100 ${
+                  data-state={state}
+                  className={`chapter-card flex min-w-0 flex-col justify-between gap-3 border-t-2 pt-3 lg:transition-opacity lg:duration-300 ${
                     isActive
-                      ? "is-active border-[var(--red)] opacity-100"
-                      : "border-[var(--hairline)] md:opacity-30"
+                      ? "is-active border-[var(--red)] lg:opacity-100"
+                      : "border-[var(--hairline)] lg:opacity-30"
                   }`}
                 >
                   <div>
-                    <div className="mono-furniture mb-1 flex items-center justify-between gap-2">
-                      <span className="text-[var(--red)]">
+                    <div className="mono-furniture mb-1 flex items-start justify-between gap-3">
+                      <span className="shrink-0 whitespace-nowrap text-[var(--red)]">
                         CH. {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <span className="text-[var(--muted)]">
+                      <span className="min-w-0 text-right text-[var(--muted)]">
                         {item.tag || item.startDate}
                       </span>
                     </div>
-                    <h3 className="font-display-anton text-2xl sm:text-3xl text-[var(--ink)]">
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-[var(--red)] transition-colors"
-                      >
-                        {item.company}
-                      </a>
+                    <h3 className="font-display-anton text-[clamp(24px,1.2vw+19px,30px)] leading-[1.15] text-[var(--ink)]">
+                      {item.link ? (
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-[var(--red)] transition-colors"
+                        >
+                          {item.company}
+                        </a>
+                      ) : (
+                        item.company
+                      )}
                     </h3>
                     <p className="mono-furniture mt-1 text-[var(--ink)]">
                       {item.role} · {item.startDate} – {item.endDate}

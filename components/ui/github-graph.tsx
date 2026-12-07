@@ -41,6 +41,7 @@ const CALENDAR_THEME = { dark: CALENDAR_LEVELS, light: CALENDAR_LEVELS };
  */
 const GitHubGraph = ({ username }: { username: string }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
@@ -60,18 +61,61 @@ const GitHubGraph = ({ username }: { username: string }) => {
     return () => observer.disconnect();
   }, [shouldLoad]);
 
+  // The calendar runs oldest (left) to today (right). On narrow screens only
+  // the old months would show, so keep the viewport pinned to the right edge
+  // as the calendar loads and resizes, until the visitor scrolls it themselves.
+  useEffect(() => {
+    const root = containerRef.current;
+    const viewport = root?.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]'
+    );
+    const content = contentRef.current;
+    if (!shouldLoad || !viewport || !content) return;
+
+    let userScrolled = false;
+    const markUserScrolled = () => {
+      userScrolled = true;
+    };
+    const pinToToday = () => {
+      if (userScrolled) return;
+      viewport.scrollLeft = viewport.scrollWidth - viewport.clientWidth;
+    };
+
+    const observer = new ResizeObserver(pinToToday);
+    observer.observe(content);
+    observer.observe(viewport);
+    pinToToday();
+
+    const opts = { passive: true, once: true } as const;
+    viewport.addEventListener("pointerdown", markUserScrolled, opts);
+    viewport.addEventListener("touchstart", markUserScrolled, opts);
+    viewport.addEventListener("wheel", markUserScrolled, opts);
+    viewport.addEventListener("keydown", markUserScrolled, opts);
+
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener("pointerdown", markUserScrolled);
+      viewport.removeEventListener("touchstart", markUserScrolled);
+      viewport.removeEventListener("wheel", markUserScrolled);
+      viewport.removeEventListener("keydown", markUserScrolled);
+    };
+  }, [shouldLoad]);
+
   return (
     <TooltipProvider delay={0}>
       <div
         ref={containerRef}
         className="w-full min-w-0 overflow-hidden border border-[var(--hairline-dark)] bg-[var(--loam)] p-3"
       >
-        <div className="mono-furniture mb-2 flex items-center justify-between text-[var(--muted-dark)]">
+        <div className="mono-furniture mb-2 flex items-start justify-between gap-3 text-[var(--muted-dark)]">
           <span>52-WEEK COMMIT PUNCHCARD</span>
-          <span className="text-[var(--red)]">@{username}</span>
+          <span className="shrink-0 normal-case text-[var(--red)]">@{username}</span>
         </div>
         <ScrollArea>
-          <div style={{ minWidth: "max-content", minHeight: 150 }}>
+          <div
+            ref={contentRef}
+            style={{ minWidth: "max-content", minHeight: 150 }}
+          >
             {shouldLoad && (
               <GitHubCalendar
                 username={username}

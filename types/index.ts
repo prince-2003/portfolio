@@ -2,9 +2,7 @@ export type ArchiveCategory = "PRODUCT" | "SYSTEMS" | "DESIGN" | "UI CRAFTS";
 
 export interface TechStack {
   name: string;
-  logoUrl: string;
-  invertInDarkMode?: boolean;
-  invertInLightMode?: boolean;
+  group?: "LANGUAGE" | "BACKEND" | "FRONTEND" | "DATA & INFRA" | "AI & DATA";
 }
 
 export interface PersonalInfo {
@@ -12,7 +10,7 @@ export interface PersonalInfo {
   profession: string;
   email: string;
   github: string;
-  twitter: string;
+  twitter?: string;
   linkedin?: string;
 }
 
@@ -23,21 +21,31 @@ export interface HeroConfig {
   location: string;
 }
 
+/** One step of the profile card: revealed in order as the visitor scrolls. */
+export interface DossierFact {
+  /** Plain-language step name in the left-hand list, e.g. "WHAT I BUILD". */
+  step: string;
+  /** Short row label on the card, e.g. "BUILDS". */
+  label: string;
+  /** One-line answer; keep it short, it's truncated to one line. */
+  value: string;
+}
+
 export interface DossierConfig {
-  specimenId: string;
+  /** Small tag at the top-left of the card, e.g. your handle. */
+  cardTag: string;
   locationTag: string;
   fullName: string;
   disciplineLine: string;
   bioLede: string;
-  stackRowValue: string;
-  verifiedRowValue: string;
-  windowRowValue: string;
+  /** Availability line; also shown in the footer. */
+  availability: string;
   resumeUrl?: string;
+  /** Portrait for the spec-sheet card, e.g. "/profile.jpg" in public/. Falls back to an initial. */
+  photo?: string;
   email: string;
-  /** Four labels for the clickable phase cues, in phase order. */
-  phaseCues: [string, string, string, string];
-  /** Four status-line labels shown as the dossier advances, in phase order. */
-  phaseStatus: [string, string, string, string];
+  /** Exactly four steps, in reveal order. */
+  facts: [DossierFact, DossierFact, DossierFact, DossierFact];
 }
 
 export interface FaqItem {
@@ -51,7 +59,8 @@ export interface Experience {
   company: string;
   startDate: string;
   endDate: string;
-  link: string;
+  /** Company site; leave empty to render the name without a link. */
+  link?: string;
   description: string;
   tag?: string;
   proofUrl?: string;
@@ -71,6 +80,16 @@ export interface Project {
   featured?: boolean;
   category?: ArchiveCategory;
   highlights?: string[];
+  /**
+   * Client work you contributed to but don't own. These skip the work rail
+   * and archive and appear as proof of work on the Live Spec Sheet instead.
+   */
+  client?: {
+    /** Your role, e.g. "LEAD BACKEND ENGINEER". */
+    role: string;
+    /** Ownership note shown in the details drawer. */
+    note?: string;
+  };
 }
 
 export type CraftComponentKey = "menu" | "tabs" | "toast";
@@ -88,6 +107,18 @@ export interface ArchiveLedgerItem {
   liveUrl?: string;
   repoUrl?: string;
   craftComponentKey?: CraftComponentKey;
+  /** Set for client work: shown in place of the live/repo links. */
+  ownershipNote?: string;
+  /** Architecture diagram shown in the details drawer. */
+  diagram?: ProjectDiagram;
+}
+
+/** A project's architecture diagram, rendered with Mermaid. */
+export interface ProjectDiagram {
+  /** Mermaid flowchart source, written left to right ("flowchart LR"). */
+  source: string;
+  /** One or two sentences shown under the diagram. */
+  caption: string;
 }
 
 /* ------------------------------------------------------------------ */
@@ -157,6 +188,8 @@ export interface FooterConfig {
   heading: string;
   blurb: string;
   colophon: string;
+  /** Quiet credits in the colophon row, e.g. where the design came from. */
+  credits?: { prefix: string; name: string; href: string }[];
   /** Footer link back to the work rail. Shown when the work section is enabled. */
   workRailLabel: string;
 }

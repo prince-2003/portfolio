@@ -1,10 +1,41 @@
 import { profile } from "./profile";
+import { palette } from "./theme";
 
-const DEFAULT_SITE_URL = "https://lokiii.me";
+// Set NEXT_PUBLIC_SITE_URL in .env to your live URL before deploying
+// (your *.workers.dev address or custom domain); it's baked in at build time.
+const DEFAULT_SITE_URL = "http://localhost:3000";
 
 export const siteConfig = {
   name: profile.name,
-  description: "A software engineer who codes and designs with purpose.",
+  /** Default <title>; subpages use `titleTemplate`. */
+  title: `${profile.name} — Software Engineer · Backend, AI & Web`,
+  titleTemplate: `%s · ${profile.name}`,
+  description:
+    "Software engineer in Pune building backend services, AI features (RAG, voice agents) and web & mobile apps. Open to freelance projects, remote-friendly.",
+  keywords: [
+    "software engineer",
+    "backend engineer",
+    "AI engineer",
+    "RAG",
+    "voice agents",
+    "full-stack developer",
+    "web development",
+    "mobile apps",
+    "freelance developer",
+    "Pune",
+    "India",
+  ],
+  category: "technology",
+  locale: "en_IN",
+  language: "en-IN",
+  jobTitle: "Software Engineer",
+  location: { city: "Pune", region: "Maharashtra", country: "IN" },
+  alumniOf: "Army Institute of Technology, Pune",
+  /** Browser UI colours (viewport export) and manifest. */
+  themeColor: { light: palette.cream, dark: palette.loam },
+  /** Optional ISO date for sitemap/JSON-LD lastModified; defaults to build time. */
+  lastUpdated: process.env.NEXT_PUBLIC_LAST_UPDATED,
+  googleVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
   url: process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL,
   /** Default social preview image (1200px wide, kept small for link unfurlers). */
   ogImage: "/openGraph.jpg",
@@ -12,7 +43,7 @@ export const siteConfig = {
   author: {
     name: profile.name,
     email: profile.email,
-    twitter: `@${profile.twitter}`,
+    twitter: profile.twitter ? `@${profile.twitter}` : undefined,
     github: profile.github,
     linkedin: profile.linkedin,
   },

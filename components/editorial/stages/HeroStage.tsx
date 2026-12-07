@@ -66,10 +66,10 @@ function HeroStage({
       className="stage-pinned stage-mobile-flow bg-[var(--loam)] text-[var(--cream)]"
       style={{ height: `${scrollSvh}svh` }}
     >
-      <div className="stage__sticky flex min-h-[100svh] flex-col justify-between pt-12">
+      <div className="stage__sticky flex min-h-[100svh] flex-col justify-between pt-topbar">
         <TilledSoilCanvas />
 
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 text-center">
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-gutter text-center">
           <div className="hero-lockup flex w-full max-w-[1440px] flex-col items-center gap-3">
             <p
               ref={topLineRef}
@@ -77,7 +77,7 @@ function HeroStage({
               style={
                 {
                   "--chars": hero.roleLine.length,
-                  "--vw-clamp": "clamp(20px, 4.4vw, 62px)",
+                  "--vw-clamp": "clamp(22px, 7vw, 62px)",
                 } as CSSProperties
               }
             >
@@ -90,7 +90,7 @@ function HeroStage({
               style={
                 {
                   "--chars": hero.brandLine.length,
-                  "--vw-clamp": "clamp(42px, 14vw, 192px)",
+                  "--vw-clamp": "clamp(72px, 24vw, 192px)",
                 } as CSSProperties
               }
             >
@@ -100,7 +100,7 @@ function HeroStage({
         </div>
 
         <div className="hero-meta-bar relative z-10 border-t border-[var(--hairline-dark)]">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-4 py-3.5 sm:grid-cols-4 sm:px-6">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-stack gap-y-3 px-gutter py-3.5 sm:grid-cols-4">
             <div data-rev="" style={{ "--d": "40ms" } as CSSProperties}>
               <span className="mono-furniture block text-[var(--muted-dark)]">
                 EDITION

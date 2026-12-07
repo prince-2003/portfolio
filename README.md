@@ -1,33 +1,34 @@
-# Lokendra Kushwah
+# Prince
 
-Hi, I'm **Lokendra Kushwah** – a Software Engineer who codes and designs with purpose. This is my personal developer portfolio showcasing my work, experience, and the products I’m building.
+Personal portfolio of **Prince**, a software engineer in Pune building backend services, AI retrieval pipelines and full-stack web products.
 
-> _“Getting 1% better every day.”_
-
----
-
-## 🖥️ Tech Stack
-
-- **Frontend:** React.js, Next.js, Tailwind CSS
-- **Design:** Figma, UI/UX Principles
-- **Version Control:** Git, GitHub
-- **Deployment:** Cloudflare Workers (OpenNext)
+- GitHub: [prince-2003](https://github.com/prince-2003)
+- LinkedIn: [prince-709a62258](https://www.linkedin.com/in/prince-709a62258/)
 
 ---
 
-## ✨ Live Site
+## Stack
 
-🌐 [lokendra.tech](https://lokendra.tech)
-
----
-
-## 📷 Preview
-
-![Portfolio Screenshot](https://github.com/Lokendrakushwah12/lokendra.tech/blob/main/public/openGraph.jpg)
+- **Framework:** Next.js (App Router), React, TypeScript
+- **Styling:** Tailwind CSS v4, procedural HTML5 canvas plates
+- **Hosting:** Cloudflare Workers via OpenNext
 
 ---
 
-## ⚙️ Configuration
+## Running locally
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run preview    # production build on the local Workers runtime
+npm run deploy     # build and deploy to Cloudflare
+```
+
+Copy `.env.example` to `.env` and set `NEXT_PUBLIC_SITE_URL` to the live URL before deploying. Analytics keys are optional; a tracker only loads when its key is set.
+
+---
+
+## Configuration
 
 Content lives in `config/`. Components don't hard-code copy.
 
@@ -36,13 +37,11 @@ Content lives in `config/`. Components don't hard-code copy.
 | `config/profile.ts` | Name, email and social handles. Everything else reads identity from here. |
 | `config/site.ts` | Site URL, SEO description, OG image, analytics env vars. |
 | `config/theme.ts` | Brand palette. Written to CSS variables and used by the canvas plates. |
-| `config/userData.ts` | Home page: section order, on/off switches, labels and headings, hero, dossier, experience, projects, UI crafts, FAQs, footer, and nav/footer page links. |
-| `config/galleries.ts` | `/design`, `/humanbehavior-work` and `/art` image lists. |
+| `config/techStack.ts` | Tech stack; the first six entries make up the dossier's stack row. |
+| `config/userData.ts` | Home page: section order, on/off switches, labels and headings, hero, dossier, experience, projects, FAQs, footer, and nav/footer page links. |
 
-Reorder `sections.order` or set a section's `enabled: false`; section numbers and the nav update to match.
+Reorder `sections.order` or set a section's `enabled: false`; section numbers and the nav update to match. Blog posts go in `content/blogs/<slug>/index.mdx`.
 
-Gallery images should be pre-optimised WebP with `width`/`height` set.
+## SEO
 
----
-
-Made with ❤️ and minimalism.
+Set `NEXT_PUBLIC_SITE_URL` to the live URL before building; metadata, `robots.txt`, `sitemap.xml` and the home page JSON-LD all derive from it. Optional: `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (Search Console) and `NEXT_PUBLIC_LAST_UPDATED` (sitemap date). Copy and keywords live in `config/site.ts`.

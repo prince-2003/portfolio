@@ -8,6 +8,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 interface TopbarProps {
   brandName: string;
+  /** Shown in red after the name, e.g. "@headhunter". */
+  brandAccent?: string;
   navItems: NavItem[];
   /** Standalone page routes, so blog posts can light up the WRITING link. */
   pageHrefs: string[];
@@ -23,7 +25,12 @@ const STAGE_LANDING_RATIO: Partial<Record<HomeSectionId, number>> = {
   experience: 0.05,
 };
 
-export default function Topbar({ brandName, navItems, pageHrefs }: TopbarProps) {
+export default function Topbar({
+  brandName,
+  brandAccent,
+  navItems,
+  pageHrefs,
+}: TopbarProps) {
   const pathname = usePathname();
   const [activeSection, setActiveSection] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -35,11 +42,15 @@ export default function Topbar({ brandName, navItems, pageHrefs }: TopbarProps) 
       if (!target) return;
 
       const landingRatio = STAGE_LANDING_RATIO[id as HomeSectionId] ?? 0;
-      const isDesktop = window.innerWidth >= 1024;
+      // Whether a stage pins depends on width and reduced motion (see
+      // globals.css), so ask the sticky frame rather than the viewport size.
+      const sticky = target.querySelector<HTMLElement>(":scope > .stage__sticky");
+      const isPinned =
+        sticky !== null && getComputedStyle(sticky).position === "sticky";
       const rect = target.getBoundingClientRect();
       const absoluteTop = window.scrollY + rect.top;
       const span = Math.max(0, target.offsetHeight - window.innerHeight);
-      const offset = isDesktop && landingRatio > 0 ? span * landingRatio : -48;
+      const offset = isPinned && landingRatio > 0 ? span * landingRatio : -48;
 
       window.scrollTo({ top: Math.max(0, absoluteTop + offset), behavior });
     },
@@ -147,20 +158,26 @@ export default function Topbar({ brandName, navItems, pageHrefs }: TopbarProps) 
     return false;
   };
 
+  // "FIRST LAST" splits into lead + red accent; a single name uses the
+  // handle as its accent instead.
   const parts = brandName.trim().split(/\s+/);
-  const lead = parts.slice(0, -1).join(" ") || parts[0] || "PORTFOLIO";
-  const accent = parts.length > 1 ? parts[parts.length - 1] : "01";
+  const lead = brandAccent
+    ? brandName.trim() || "PORTFOLIO"
+    : parts.slice(0, -1).join(" ") || parts[0] || "PORTFOLIO";
+  const accent = brandAccent ?? (parts.length > 1 ? parts[parts.length - 1] : "");
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 h-12 bg-[var(--cream)] border-b-[1.5px] border-[var(--ink)]">
-      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="fixed inset-x-0 top-0 z-50 h-topbar bg-[var(--cream)] border-b-[1.5px] border-[var(--ink)]">
+      <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-gutter">
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
           className="mono-furniture shrink-0 flex items-center gap-1.5 text-[var(--ink)] hover:text-[var(--deep-red)] transition-colors"
         >
           <span>{lead}</span>
-          <span className="text-[var(--red)]">{accent}</span>
+          {accent && (
+            <span className="normal-case text-[var(--red)]">{accent}</span>
+          )}
         </Link>
 
         {/* Desktop Nav */}
@@ -204,7 +221,7 @@ export default function Topbar({ brandName, navItems, pageHrefs }: TopbarProps) 
       {menuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-b-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-4 py-3 md:hidden"
+          className="border-b-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-gutter py-3 md:hidden"
         >
           <div className="grid grid-cols-2 gap-2">
             {navItems.map((item) => {

@@ -67,6 +67,35 @@
   --toast-muted: var(--muted);
 }
 
+/* Fluid spacing + type scale. Each token becomes a Tailwind utility
+   (px-gutter, py-section, gap-stack, text-h2, ...) and a CSS variable
+   (var(--spacing-gutter)), so every section shares the same edges and rhythm
+   at every width instead of stepping at breakpoints. */
+@theme {
+  /* Fixed top bar height; pinned stages pad their top by this much more. */
+  --spacing-topbar: 48px;
+  /* Horizontal page padding. Every section's content edge sits on it. */
+  --spacing-gutter: clamp(16px, 4.5vw, 24px);
+  /* Vertical padding of flowing bands (archive, writing, footer, ...). */
+  --spacing-section: clamp(56px, 9vw, 96px);
+  /* Breathing room inside a pinned 100svh stage, above (below the top bar)
+     and below its content, so the visible frame is symmetrical. */
+  --spacing-stage: clamp(16px, 4svh, 40px);
+  /* Label -> heading -> body rhythm, and gaps between larger blocks. */
+  --spacing-stack: clamp(8px, 1.6vw, 14px);
+  --spacing-block: clamp(20px, 3.6vw, 40px);
+  /* Between major blocks inside a band, e.g. either side of a rule. */
+  --spacing-band: clamp(36px, 5.5vw, 64px);
+
+  /* Section headings (Anton). Same fluid curve everywhere. */
+  --text-h2: clamp(32px, 2.6vw + 22px, 48px);
+  --text-h2--line-height: 1.1;
+  --text-h2-lg: clamp(34px, 4vw + 20px, 60px);
+  --text-h2-lg--line-height: 1.05;
+  --text-h2-xl: clamp(44px, 5.5vw + 22px, 72px);
+  --text-h2-xl--line-height: 1;
+}
+
 @theme inline {
   --font-display: var(--font-anton);
   --font-sans: var(--font-inter);
@@ -185,6 +214,14 @@
     overflow: hidden;
   }
 
+  /* Standard padding of a pinned stage's sticky frame: clears the fixed top
+     bar, then the same --spacing-stage above and below the content. */
+  .stage-frame {
+    padding-inline: var(--spacing-gutter);
+    padding-top: calc(var(--spacing-topbar) + var(--spacing-stage));
+    padding-bottom: var(--spacing-stage);
+  }
+
   @media (max-width: 767px) {
     .stage-mobile-flow {
       height: auto !important;
@@ -258,6 +295,20 @@
     will-change: transform;
   }
 
+  /* Phones: one card at a time, centred in a full-bleed viewport. Equal
+     padding on both ends makes --rail-overflow exactly (n - 1) card steps,
+     so progress k / (n - 1) centres card k, first and last included. */
+  @media (max-width: 767px) {
+    .rail-track {
+      --rail-card: min(80vw, 340px);
+      padding-inline: calc((100% - var(--rail-card)) / 2);
+    }
+
+    .rail-track > * {
+      flex: 0 0 var(--rail-card);
+    }
+  }
+
   /* Stage 4: Developer Dossier */
   .artifact-copy {
     transform: translate3d(var(--packet-copy-x), 0, 0);
@@ -322,6 +373,56 @@
   [data-rev].is-in {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+
+  /* Scroll-driven carousels below desktop. These come after [data-rev] so
+     the slide state wins over the one-off reveal once a card is in view. */
+  @media (max-width: 767px) {
+    .rail-track > .rail-card {
+      transition:
+        opacity 0.35s var(--ease-reveal),
+        transform 0.68s var(--ease-reveal),
+        border-color 0.15s;
+      transition-delay: 0ms;
+    }
+
+    .rail-track > .rail-card:not([data-active]) {
+      opacity: 0.42;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .chapter-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chapter-stack > .chapter-card {
+      grid-area: 1 / 1;
+      transition:
+        opacity 0.45s var(--ease-reveal),
+        transform 0.45s var(--ease-reveal);
+      transition-delay: 0ms;
+    }
+
+    .chapter-stack > .chapter-card[data-state="active"] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .chapter-stack > .chapter-card[data-state="before"],
+    .chapter-stack > .chapter-card[data-state="after"] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chapter-stack > .chapter-card[data-state="before"] {
+      transform: translate3d(-32px, 0, 0);
+    }
+
+    .chapter-stack > .chapter-card[data-state="after"] {
+      transform: translate3d(32px, 0, 0);
+    }
   }
 
   /* Band 7 Native <details> FAQ Marker */
@@ -400,6 +501,18 @@
   }
 }
 
+/* Reduced motion, phones: the rail's viewport is full-bleed, so stack the
+   cards on the page gutter instead of centring them at carousel width. */
+@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
+  .rail-track {
+    padding-inline: var(--spacing-gutter) !important;
+  }
+
+  .rail-track > * {
+    flex: 1 1 100%;
+  }
+}
+
 ::selection {
   background-color: var(--red);
   color: var(--paper);
@@ -436,9 +549,27 @@
   }
 
   .rail-track {
+    width: auto !important;
     flex-wrap: wrap !important;
     justify-content: center !important;
+    padding-inline: 0 !important;
     transform: none !important;
+  }
+
+  /* Scroll-driven carousels show every slide instead. */
+  .rail-card,
+  .chapter-card {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .chapter-stack > * {
+    grid-area: auto !important;
+  }
+
+  .motion-only {
+    display: none !important;
   }
 
   .packet-perf-gap {
