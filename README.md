@@ -44,4 +44,4 @@ Reorder `sections.order` or set a section's `enabled: false`; section numbers an
 
 ## SEO
 
-Set `NEXT_PUBLIC_SITE_URL` to the live URL before building; metadata, `robots.txt`, `sitemap.xml` and the home page JSON-LD all derive from it. Optional: `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (Search Console) and `NEXT_PUBLIC_LAST_UPDATED` (sitemap date). Copy and keywords live in `config/site.ts`.
+Set `NEXT_PUBLIC_SITE_URL` to the live URL before building; metadata, `robots.txt`, `sitemap.xml` and the home page JSON-LD all derive from it. Optional: `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (Search Console), `NEXT_PUBLIC_BING_SITE_VERIFICATION` (Bing Webmaster) and `NEXT_PUBLIC_LAST_UPDATED` (sitemap date). Copy and keywords live in `config/site.ts`.

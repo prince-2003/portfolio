@@ -1,5 +1,6 @@
 import EditorialFooter from "@/components/editorial/bands/EditorialFooter";
 import RevealObserver from "@/components/editorial/RevealObserver";
+import SectionViewTracker from "@/components/editorial/SectionViewTracker";
 import Topbar from "@/components/editorial/Topbar";
 import { PostHogProvider } from "@/components/PostHogProvider";
 import { ToastProvider } from "@/components/ui/toast";
@@ -41,8 +42,17 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
-  ...(siteConfig.googleVerification
-    ? { verification: { google: siteConfig.googleVerification } }
+  ...(siteConfig.googleVerification || siteConfig.bingVerification
+    ? {
+        verification: {
+          ...(siteConfig.googleVerification
+            ? { google: siteConfig.googleVerification }
+            : {}),
+          ...(siteConfig.bingVerification
+            ? { other: { "msvalidate.01": siteConfig.bingVerification } }
+            : {}),
+        },
+      }
     : {}),
   openGraph: {
     type: "profile",
@@ -100,6 +110,7 @@ export default function RootLayout({
         <PostHogProvider>
           <ToastProvider position="bottom-right">
             <RevealObserver />
+            <SectionViewTracker />
             <Topbar
               brandName={userData.personalInfo.name}
               brandAccent={profile.handle ? `@${profile.handle}` : undefined}

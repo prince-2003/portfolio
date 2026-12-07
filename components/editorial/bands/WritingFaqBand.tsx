@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import type { FaqItem, HomeSectionsConfig } from "@/types";
 import Link from "next/link";
 import { memo, type CSSProperties } from "react";
@@ -28,6 +29,8 @@ function WritingFaqBand({ blogs, faqs, config, number }: WritingFaqBandProps) {
   return (
     <section
       id="writing"
+      data-track-section="writing"
+      data-track-number={number}
       aria-label="Writing and Frequently Asked Questions"
       className="border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-gutter py-section text-[var(--ink)]"
     >
@@ -104,6 +107,11 @@ function WritingFaqBand({ blogs, faqs, config, number }: WritingFaqBandProps) {
                   data-rev=""
                   style={{ "--d": `${idx * 55}ms` } as CSSProperties}
                   className="faq-item py-4"
+                  onToggle={(e) => {
+                    if (e.currentTarget.open) {
+                      track("faq_opened", { question: faq.question });
+                    }
+                  }}
                 >
                   <summary className="flex items-center justify-between gap-4">
                     <span className="text-base font-medium text-[var(--ink)]">

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import type { NavItem } from "@/lib/sections";
 import type { HomeSectionId } from "@/types";
 import Link from "next/link";
@@ -129,9 +130,11 @@ export default function Topbar({
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    href: string
+    item: NavItem
   ) => {
+    const { href } = item;
     setMenuOpen(false);
+    track("nav_clicked", { target: item.sectionId ?? item.label });
     if (pathname === "/" && href.startsWith("/#")) {
       const id = href.slice(2);
       if (document.getElementById(id)) {
@@ -192,7 +195,7 @@ export default function Topbar({
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                onClick={(e) => handleNavClick(e, item.href)}
+                onClick={(e) => handleNavClick(e, item)}
                 className={`mono-furniture shrink-0 border-b-[1.5px] py-0.5 transition-colors ${
                   active
                     ? "border-[var(--red)] text-[var(--red)]"
@@ -231,7 +234,7 @@ export default function Topbar({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  onClick={(e) => handleNavClick(e, item.href)}
+                  onClick={(e) => handleNavClick(e, item)}
                   className={`mono-furniture border px-3 py-2.5 transition-colors ${
                     active
                       ? "border-[var(--red)] bg-[var(--cream)] text-[var(--red)]"

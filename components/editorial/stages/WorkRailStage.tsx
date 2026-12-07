@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import type { ArchiveLedgerItem, HomeSectionsConfig } from "@/types";
 import {
   memo,
@@ -12,6 +13,7 @@ import {
 import ProjectPlateCanvas from "../plates/ProjectPlateCanvas";
 import { stageProgressForCard } from "../ScrollChoreographer";
 import SplitText from "../SplitText";
+import { useActiveItemViewed } from "../useActiveItemViewed";
 
 interface WorkRailStageProps {
   stageRef: RefObject<HTMLElement | null>;
@@ -71,6 +73,13 @@ function WorkRailStage({
   const count = projects.length;
   const current = Math.max(0, Math.min(count - 1, activeIndex));
 
+  useActiveItemViewed(stageRef, current, (index) => {
+    const project = projects[index];
+    if (project) {
+      track("rail_card_viewed", { project: project.title, position: index + 1 });
+    }
+  });
+
   const stepToCard = (nextIdx: number) => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -91,6 +100,8 @@ function WorkRailStage({
   return (
     <section
       id="work"
+      data-track-section="work"
+      data-track-number={number}
       ref={stageRef}
       aria-label="Selected Works Rail"
       data-cards={count}

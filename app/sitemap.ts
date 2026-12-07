@@ -17,12 +17,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
-    {
-      url: `${siteConfig.url}/resume.pdf`,
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
     ...posts.map((post) => ({
       url: `${siteConfig.url}/${post.slugPath}`,
       lastModified: post.frontmatter.date

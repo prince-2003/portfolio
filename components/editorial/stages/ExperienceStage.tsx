@@ -1,10 +1,13 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import type { Experience, HomeSectionsConfig } from "@/types";
 import Link from "next/link";
 import { memo, type CSSProperties, type RefObject } from "react";
 import ContourBandCanvas from "../plates/ContourBandCanvas";
 import SplitText from "../SplitText";
+import { OutboundLink } from "../TrackedLink";
+import { useActiveItemViewed } from "../useActiveItemViewed";
 
 interface ExperienceStageProps {
   stageRef: RefObject<HTMLElement | null>;
@@ -22,11 +25,23 @@ function ExperienceStage({
   number,
 }: ExperienceStageProps) {
   const count = Math.max(1, experience.length);
+
+  useActiveItemViewed(stageRef, activeChapter, (index) => {
+    const item = experience[index];
+    if (item) {
+      track("chronology_chapter_viewed", {
+        chapter: index + 1,
+        company: item.company,
+      });
+    }
+  });
   const stageHeight = `${config.scrollSvhBase + count * config.scrollSvhPerEntry}svh`;
 
   return (
     <section
       id="experience"
+      data-track-section="experience"
+      data-track-number={number}
       ref={stageRef}
       aria-label="Experience Topography"
       className="stage-pinned border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] text-[var(--ink)]"
@@ -104,14 +119,13 @@ function ExperienceStage({
                     </div>
                     <h3 className="font-display-anton text-[clamp(24px,1.2vw+19px,30px)] leading-[1.15] text-[var(--ink)]">
                       {item.link ? (
-                        <a
+                        <OutboundLink
+                          kind="other"
                           href={item.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className="hover:text-[var(--red)] transition-colors"
                         >
                           {item.company}
-                        </a>
+                        </OutboundLink>
                       ) : (
                         item.company
                       )}
@@ -127,14 +141,13 @@ function ExperienceStage({
                   {item.proofUrl && (
                     <div>
                       {isExternalProof ? (
-                        <a
+                        <OutboundLink
+                          kind="other"
                           href={item.proofUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
                           className="mono-furniture inline-block border border-[var(--ink)] bg-[var(--paper)] px-2.5 py-1 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
                         >
                           {item.proofLabel || "PROOF OF WORK ↗"}
-                        </a>
+                        </OutboundLink>
                       ) : (
                         <Link
                           href={item.proofUrl}

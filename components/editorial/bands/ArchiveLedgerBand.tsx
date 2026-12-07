@@ -33,6 +33,8 @@ function ArchiveLedgerBand({
   return (
     <section
       id="archive"
+      data-track-section="archive"
+      data-track-number={number}
       aria-label="Ruled Archive and Crafts Ledger"
       className="border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-gutter py-section text-[var(--ink)]"
     >

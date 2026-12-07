@@ -10,6 +10,7 @@ import { memo, useState, type RefObject } from "react";
 import CopyEmailButton from "../CopyEmailButton";
 import DossierBlueprintCanvas from "../plates/DossierBlueprintCanvas";
 import SplitText from "../SplitText";
+import { TrackedLink } from "../TrackedLink";
 
 interface DossierStageProps {
   stageRef: RefObject<HTMLElement | null>;
@@ -92,6 +93,8 @@ function DossierStage({
   return (
     <section
       id="dossier"
+      data-track-section="dossier"
+      data-track-number={number}
       ref={stageRef}
       aria-label="Developer Dossier"
       className="stage-pinned stage-tablet-flow border-t-[1.5px] border-[var(--ink)] bg-[var(--loam)] text-[var(--cream)]"
@@ -249,14 +252,16 @@ function DossierStage({
                 }`}
               >
                 {dossier.resumeUrl ? (
-                  <a
+                  <TrackedLink
                     href={dossier.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    event="resume_downloaded"
+                    eventProps={{ location: "spec_sheet" }}
                     className={stubButtonClass}
                   >
                     RESUME.PDF ↗
-                  </a>
+                  </TrackedLink>
                 ) : (
                   <span className="mono-furniture border border-[var(--hairline)] px-3 py-1.5 text-[var(--muted)]">
                     RESUME ON REQUEST
@@ -267,6 +272,7 @@ function DossierStage({
                   email={dossier.email}
                   label="COPY EMAIL"
                   copiedLabel="COPIED ✓"
+                  trackLocation="spec_sheet"
                   className={`${stubButtonClass} cursor-pointer`}
                 />
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ArchiveLedgerItem, CraftComponentKey } from "@/types";
+import { OutboundLink } from "./TrackedLink";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, type ComponentType } from "react";
 import ProjectPlateCanvas from "./plates/ProjectPlateCanvas";
@@ -158,24 +159,24 @@ export default function InspectionDrawer({
         {(item.liveUrl || item.repoUrl) && (
           <div className="flex flex-wrap gap-3 border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] px-gutter py-4">
             {item.liveUrl && (
-              <a
+              <OutboundLink
+                kind="live"
+                project={item.title}
                 href={item.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="mono-furniture border-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
               >
                 LIVE SITE ↗
-              </a>
+              </OutboundLink>
             )}
             {item.repoUrl && (
-              <a
+              <OutboundLink
+                kind="repo"
+                project={item.title}
                 href={item.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="mono-furniture border-[1.5px] border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-[var(--ink)] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
               >
                 SOURCE REPO ↗
-              </a>
+              </OutboundLink>
             )}
           </div>
         )}

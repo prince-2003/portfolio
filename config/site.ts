@@ -2,16 +2,16 @@ import { profile } from "./profile";
 import { palette } from "./theme";
 
 // Set NEXT_PUBLIC_SITE_URL in .env to your live URL before deploying
-// (your *.workers.dev address or custom domain); it's baked in at build time.
+// (your *.vercel.app / *.workers.dev address or custom domain); it's baked in at build time.
 const DEFAULT_SITE_URL = "http://localhost:3000";
 
 export const siteConfig = {
   name: profile.name,
   /** Default <title>; subpages use `titleTemplate`. */
-  title: `${profile.name} — Software Engineer · Backend, AI & Web`,
+  title: `${profile.name} (@${profile.handle}) — Software Engineer in Pune`,
   titleTemplate: `%s · ${profile.name}`,
   description:
-    "Software engineer in Pune building backend services, AI features (RAG, voice agents) and web & mobile apps. Open to freelance projects, remote-friendly.",
+    "Prince (prince-2003) is a software engineer in Pune building backend services, AI features (RAG, voice agents) and web & mobile apps. Open to freelance work.",
   keywords: [
     "software engineer",
     "backend engineer",
@@ -24,6 +24,8 @@ export const siteConfig = {
     "freelance developer",
     "Pune",
     "India",
+    "Prince headhunter",
+    "prince-2003",
   ],
   category: "technology",
   locale: "en_IN",
@@ -36,6 +38,7 @@ export const siteConfig = {
   /** Optional ISO date for sitemap/JSON-LD lastModified; defaults to build time. */
   lastUpdated: process.env.NEXT_PUBLIC_LAST_UPDATED,
   googleVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  bingVerification: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
   url: process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL,
   /** Default social preview image (1200px wide, kept small for link unfurlers). */
   ogImage: "/openGraph.jpg",

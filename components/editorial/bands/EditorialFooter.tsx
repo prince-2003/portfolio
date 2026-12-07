@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import CopyEmailButton from "../CopyEmailButton";
 import SplitText from "../SplitText";
+import { OutboundLink } from "../TrackedLink";
 import MotionAtomCount from "./MotionAtomCount";
 
 interface EditorialFooterProps {
@@ -39,18 +40,26 @@ export default function EditorialFooter({
   const validDate = updatedAt && !Number.isNaN(updatedAt.getTime());
   const year = (validDate ? updatedAt : new Date()).getFullYear();
 
-  const channelLinks = [
-    { label: "GITHUB ↗", href: channels.github },
+  const channelLinks: {
+    kind: "github" | "twitter" | "linkedin";
+    label: string;
+    href: string;
+  }[] = [
+    { kind: "github", label: "GITHUB ↗", href: channels.github },
     ...(channels.twitter
-      ? [{ label: "X / TWITTER ↗", href: channels.twitter }]
+      ? [{ kind: "twitter" as const, label: "X / TWITTER ↗", href: channels.twitter }]
       : []),
     ...(channels.linkedin
-      ? [{ label: "LINKEDIN ↗", href: channels.linkedin }]
+      ? [{ kind: "linkedin" as const, label: "LINKEDIN ↗", href: channels.linkedin }]
       : []),
   ];
 
   return (
-    <footer className="border-t-[1.5px] border-[var(--ink)] bg-[var(--loam)] px-gutter py-section text-[var(--cream)]">
+    <footer
+      data-track-section="footer"
+      data-track-number={sectionNumber}
+      className="border-t-[1.5px] border-[var(--ink)] bg-[var(--loam)] px-gutter py-section text-[var(--cream)]"
+    >
       <div className="mx-auto flex max-w-[1440px] flex-col gap-band">
         {/* Top CTA Grid */}
         <div className="flex flex-col gap-block border-b border-[var(--hairline-dark)] pb-band lg:flex-row lg:items-end lg:justify-between">
@@ -75,6 +84,7 @@ export default function EditorialFooter({
               email={email}
               label={`COPY EMAIL // ${email}`}
               copiedLabel="EMAIL COPIED ✓"
+              trackLocation="footer"
               className="mono-furniture w-full sm:w-auto cursor-pointer border-[1.5px] border-[var(--cream)] bg-transparent px-4 py-3 text-left sm:text-center text-[var(--cream)] [overflow-wrap:anywhere] hover:border-[var(--red)] hover:text-[var(--red)] transition-colors"
             />
           </div>
@@ -92,14 +102,13 @@ export default function EditorialFooter({
                     data-rev=""
                     style={{ "--d": `${(idx + 1) * 40}ms` } as CSSProperties}
                   >
-                    <a
+                    <OutboundLink
+                      kind={link.kind}
                       href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className={linkClass}
                     >
                       {link.label}
-                    </a>
+                    </OutboundLink>
                   </li>
                 ))}
               </ul>
@@ -150,14 +159,13 @@ export default function EditorialFooter({
                 <span key={credit.href}>
                   {idx > 0 && " · "}
                   {credit.prefix}{" "}
-                  <a
+                  <OutboundLink
+                    kind="credit"
                     href={credit.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="underline decoration-[var(--hairline-dark)] underline-offset-2 transition-colors hover:text-[var(--cream)]"
                   >
                     {credit.name}
-                  </a>
+                  </OutboundLink>
                 </span>
               ))}
             </span>

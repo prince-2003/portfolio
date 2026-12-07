@@ -20,6 +20,8 @@ function ManifestoStage({
   return (
     <section
       ref={stageRef}
+      data-track-section="manifesto"
+      data-track-number={number}
       aria-label="Engineering Manifesto"
       className="stage-pinned border-t-[1.5px] border-[var(--ink)] bg-[var(--cream)] text-[var(--ink)]"
       style={{ height: `${config.scrollSvh}svh` }}

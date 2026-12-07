@@ -1,4 +1,5 @@
 import CopyEmailButton from "@/components/editorial/CopyEmailButton";
+import NotFoundTracker from "@/components/editorial/NotFoundTracker";
 import TilledSoilCanvas from "@/components/editorial/plates/TilledSoilCanvas";
 import { profile } from "@/config/profile";
 import { siteConfig } from "@/config/site";
@@ -28,6 +29,7 @@ export default function NotFound() {
       aria-labelledby="not-found-title"
       className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[var(--loam)] pt-topbar text-[var(--cream)]"
     >
+      <NotFoundTracker />
       <TilledSoilCanvas />
 
       <div className="relative z-10 flex flex-1 items-center px-gutter py-section">
@@ -91,6 +93,7 @@ export default function NotFound() {
             email={profile.email}
             label="COPY EMAIL"
             copiedLabel="COPIED ✓"
+            trackLocation="not_found"
             className={`${secondaryButton} cursor-pointer`}
           />
         </div>

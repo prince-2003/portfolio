@@ -1,6 +1,7 @@
 "use client";
 
 import { palette } from "@/config/theme";
+import { track } from "@/lib/analytics";
 import type { ProjectDiagram as ProjectDiagramData } from "@/types";
 import type { MermaidConfig } from "mermaid";
 import {
@@ -347,6 +348,11 @@ export default function ProjectDiagram({
   const expandRef = useRef<HTMLButtonElement | null>(null);
   const { width: frameWidth } = useContentSize(frameRef);
 
+  const openExpanded = () => {
+    setExpanded(true);
+    track("diagram_expanded", { project: title });
+  };
+
   const closeExpanded = useCallback(() => {
     setExpanded(false);
     expandRef.current?.focus();
@@ -370,7 +376,7 @@ export default function ProjectDiagram({
           <button
             ref={expandRef}
             type="button"
-            onClick={() => setExpanded(true)}
+            onClick={openExpanded}
             onPointerEnter={warmExpanded}
             onFocus={warmExpanded}
             aria-haspopup="dialog"
@@ -388,7 +394,7 @@ export default function ProjectDiagram({
           ref={frameRef}
           role="img"
           aria-label={caption}
-          onClick={diagram ? () => setExpanded(true) : undefined}
+          onClick={diagram ? openExpanded : undefined}
           onPointerEnter={warmExpanded}
           className={`overflow-x-auto overscroll-x-contain border border-[var(--hairline)] bg-[var(--paper)] p-3 ${diagram ? "cursor-zoom-in" : ""}`}
         >

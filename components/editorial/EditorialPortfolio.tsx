@@ -1,6 +1,7 @@
 "use client";
 
 import { projectDiagrams } from "@/config/diagrams";
+import { track } from "@/lib/analytics";
 import { enabledSections, sectionNumbers } from "@/lib/sections";
 import type { ArchiveLedgerItem, HomeSectionId, UserData } from "@/types";
 import dynamic from "next/dynamic";
@@ -50,6 +51,25 @@ export default function EditorialPortfolio({
   const [inspectedItem, setInspectedItem] =
     useState<ArchiveLedgerItem | null>(null);
   const closeDrawer = useCallback(() => setInspectedItem(null), []);
+
+  // One stable callback per entry point, so the memoised stages stay memoised.
+  const inspectFrom = useCallback(
+    (source: "rail" | "archive" | "spec_sheet") => (item: ArchiveLedgerItem) => {
+      setInspectedItem(item);
+      track("project_opened", {
+        project: item.title,
+        source,
+        client: Boolean(item.ownershipNote),
+      });
+    },
+    []
+  );
+  const inspectFromRail = useMemo(() => inspectFrom("rail"), [inspectFrom]);
+  const inspectFromArchive = useMemo(() => inspectFrom("archive"), [inspectFrom]);
+  const inspectFromSpecSheet = useMemo(
+    () => inspectFrom("spec_sheet"),
+    [inspectFrom]
+  );
 
   const { sections } = userData;
   const order = useMemo(() => enabledSections(userData), [userData]);
@@ -118,6 +138,7 @@ export default function EditorialPortfolio({
             hero={userData.hero}
             discipline={userData.personalInfo.profession}
             scrollSvh={sections.hero.scrollSvh}
+            number={numbers.hero}
           />
         );
       case "manifesto":
@@ -137,7 +158,7 @@ export default function EditorialPortfolio({
             stageRef={railRef}
             projects={featuredProjects}
             activeIndex={railCard}
-            onInspect={setInspectedItem}
+            onInspect={inspectFromRail}
             config={sections.work}
             number={numbers.work}
           />
@@ -149,7 +170,7 @@ export default function EditorialPortfolio({
             stageRef={dossierRef}
             dossier={userData.dossier}
             clientWork={clientWork}
-            onInspect={setInspectedItem}
+            onInspect={inspectFromSpecSheet}
             phase={packetPhase}
             config={sections.dossier}
             number={numbers.dossier}
@@ -171,7 +192,7 @@ export default function EditorialPortfolio({
           <ArchiveLedgerBand
             key={id}
             items={archiveItems}
-            onInspect={setInspectedItem}
+            onInspect={inspectFromArchive}
             config={sections.archive}
             number={numbers.archive}
           />

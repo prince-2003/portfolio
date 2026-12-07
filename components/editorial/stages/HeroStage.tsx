@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
+import { siteConfig } from "@/config/site";
 import TilledSoilCanvas from "../plates/TilledSoilCanvas";
 import SplitText from "../SplitText";
 
@@ -16,6 +17,7 @@ interface HeroStageProps {
   hero: HeroConfig;
   discipline: string;
   scrollSvh: number;
+  number: string;
 }
 
 function HeroStage({
@@ -23,6 +25,7 @@ function HeroStage({
   hero,
   discipline,
   scrollSvh,
+  number,
 }: HeroStageProps) {
   const topLineRef = useRef<HTMLParagraphElement | null>(null);
   const brandLineRef = useRef<HTMLHeadingElement | null>(null);
@@ -62,6 +65,8 @@ function HeroStage({
   return (
     <section
       ref={stageRef}
+      data-track-section="hero"
+      data-track-number={number}
       aria-label="Poster Hero"
       className="stage-pinned stage-mobile-flow bg-[var(--loam)] text-[var(--cream)]"
       style={{ height: `${scrollSvh}svh` }}
@@ -95,6 +100,11 @@ function HeroStage({
               }
             >
               <SplitText text={hero.brandLine} baseDelayMs={140} />
+              {/* Fuller name for search engines and screen readers. */}
+              <span className="sr-only">
+                {" "}
+                — {siteConfig.jobTitle} in {siteConfig.location.city}
+              </span>
             </h1>
           </div>
         </div>
