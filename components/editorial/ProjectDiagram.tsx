@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
+import { useCloseOnBack } from "./useCloseOnBack";
 
 /* ------------------------------------------------------------------ */
 /* Palette                                                             */
@@ -457,6 +458,9 @@ function DiagramOverlay({
   const viewport = useContentSize(viewportRef);
   // null = the opening scale for the current direction.
   const [zoom, setZoom] = useState<{ key: string; value: number } | null>(null);
+
+  // Back closes this view first, then the drawer underneath.
+  useCloseOnBack(true, onClose);
 
   useEffect(() => {
     closeRef.current?.focus();

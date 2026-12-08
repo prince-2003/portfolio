@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, type ComponentType } from "react";
 import ProjectPlateCanvas from "./plates/ProjectPlateCanvas";
 import ProjectDiagram from "./ProjectDiagram";
+import { useCloseOnBack } from "./useCloseOnBack";
 
 const craftLoading = () => (
   <div className="mono-furniture flex h-96 items-center justify-center text-[var(--muted)] md:h-[500px]">
@@ -37,6 +38,9 @@ export default function InspectionDrawer({
   onClose,
 }: InspectionDrawerProps) {
   const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  // Phone back button closes the drawer rather than leaving the site.
+  useCloseOnBack(Boolean(item), onClose);
 
   useEffect(() => {
     if (!item) return;

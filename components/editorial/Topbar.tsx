@@ -4,8 +4,9 @@ import { track } from "@/lib/analytics";
 import type { NavItem } from "@/lib/sections";
 import type { HomeSectionId } from "@/types";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useCloseOnBack } from "./useCloseOnBack";
 
 interface TopbarProps {
   brandName: string;
@@ -35,6 +36,10 @@ export default function Topbar({
   const pathname = usePathname();
   const [activeSection, setActiveSection] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
+  // Phone back button closes the mobile menu rather than leaving the page.
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const closeMenuThen = useCloseOnBack(menuOpen, closeMenu);
   const progressRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToSectionId = useCallback(
@@ -133,15 +138,26 @@ export default function Topbar({
     item: NavItem
   ) => {
     const { href } = item;
-    setMenuOpen(false);
     track("nav_clicked", { target: item.sectionId ?? item.label });
-    if (pathname === "/" && href.startsWith("/#")) {
-      const id = href.slice(2);
-      if (document.getElementById(id)) {
-        e.preventDefault();
+    const id =
+      pathname === "/" && href.startsWith("/#") ? href.slice(2) : null;
+
+    if (id && document.getElementById(id)) {
+      e.preventDefault();
+      const jump = () => {
         window.history.replaceState(null, "", href);
         scrollToSectionId(id, "smooth");
-      }
+      };
+      // Drop the open menu's history entry first, so the jump doesn't leave
+      // an extra Back step behind.
+      if (menuOpen) closeMenuThen(jump);
+      else jump();
+      return;
+    }
+
+    if (menuOpen) {
+      e.preventDefault();
+      closeMenuThen(() => router.push(href));
     }
   };
 
@@ -174,7 +190,11 @@ export default function Topbar({
       <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-gutter">
         <Link
           href="/"
-          onClick={() => setMenuOpen(false)}
+          onClick={(e) => {
+            if (!menuOpen) return;
+            e.preventDefault();
+            closeMenuThen(() => router.push("/"));
+          }}
           className="mono-furniture shrink-0 flex items-center gap-1.5 text-[var(--ink)] hover:text-[var(--deep-red)] transition-colors"
         >
           <span>{lead}</span>

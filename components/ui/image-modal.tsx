@@ -3,7 +3,14 @@
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useCloseOnBack } from "@/components/editorial/useCloseOnBack";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 
 interface ImageModalProps {
@@ -34,6 +41,9 @@ export default function ImageModal({
   // server and during hydration, so both renders match.
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const id = useId();
+  // Phone back button closes the zoomed image rather than leaving the post.
+  const close = useCallback(() => setIsOpen(false), []);
+  useCloseOnBack(isOpen, close);
 
   useEffect(() => {
     if (!isOpen) return;
